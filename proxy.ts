@@ -1,0 +1,35 @@
+import { auth } from "./lib/auth/server";
+
+/**
+ * Neon Auth middleware: finalizes OAuth callbacks by redeeming the
+ * `neon_auth_session_verifier` query parameter Google sign-in returns
+ * with, turning it into session cookies. Without this file the Google
+ * flow lands back on /konto still signed out.
+ *
+ * Mathe Teacher is a free demo: every page stays public, so all routes
+ * are listed as public and nothing is protected. The middleware only
+ * handles the session-verifier exchange.
+ */
+export default auth.middleware({
+  loginUrl: "/login",
+  publicRoutes: [
+    "/",
+    "/kurs",
+    "/lektion",
+    "/labor",
+    "/uebungen",
+    "/wiederholen",
+    "/schulaufgabe",
+    "/login",
+    "/signup",
+    "/forgot-password",
+    "/reset-password",
+    "/konto",
+    "/privacy",
+    "/terms",
+  ],
+});
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};
