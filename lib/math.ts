@@ -17,6 +17,30 @@ export type ErrorTag =
   | "rounding-direction" // cifra giusta, direzione sbagliata
   | "scale" // scala della retta letta male
   | "place-value" // valore posizionale
+  // fase 2 — tassonomia PRD per blocco
+  | "sign-subtract-negative" // 5.1.2: "− (−5)" trattato come −5
+  | "sign-bracket" // 5.1.2/5.3.2: segno perso nelle parentesi
+  | "equation-inverse" // 5.1.2: a−x=b risolta come x=a+b
+  | "column-carry" // 5.1.2/5.3.1: riporto/prestito in colonna
+  | "coordinate-swap" // 5.2: (y,x) invece di (x,y)
+  | "angle-scale" // 5.2: scala sbagliata del Geodreieck (supplementare)
+  | "quadrilateral-inclusion" // 5.2: "ogni rettangolo è un quadrato"
+  | "parallel-perpendicular" // 5.2: parallel/senkrecht confusi, Abstand non perpendicolare
+  | "divisibility-3" // 5.3.1: divisibilità per 3 come "ultima cifra"
+  | "sign-product" // 5.3.1: segno del prodotto/quoziente con negativi
+  | "equation-division-inverse" // 5.3.1: a:x=b risolta come x=a·b
+  | "power-as-multiply" // 5.3.1: potenza letta come base×esponente
+  | "prime-factor-incomplete" // 5.3.1: scomposizione fermata a fattori non primi
+  | "counting-principle" // 5.3.1: Zählprinzip — somma invece di prodotto
+  | "precedence-left-right" // 5.3.2: calcolo strettamente da sinistra a destra
+  | "distribute-minus" // 5.3.2: meno distribuito solo sul primo termine
+  | "unit-factor" // 5.4.1: conversione con fattore 10 invece di 100/1000
+  | "time-base100" // 5.4.1: 1,5 h = 1 h 50 min
+  | "dreisatz-inverse" // 5.4.1: Dreisatz impostato al contrario
+  | "scale-factor" // 5.4.1: Maßstab applicato al contrario
+  | "area-perimeter" // 5.4.2: Umfang vs Flächeninhalt
+  | "area-unit-factor" // 5.4.2: 1 m² = 100 cm² (fattore lineare)
+  | "cuboid-double-count" // 5.4.2: facce contate due volte / dimenticate
   | "generic";
 
 export interface Exercise {
@@ -296,4 +320,103 @@ export function verifyExercise(ex: Exercise): boolean {
         && new Set(opts.map((o) => o.join(","))).size === opts.length;
     }
   }
+}
+
+// ---------- helper fase 2 (puri, testati) ----------
+export const ri2 = ri;
+export function shuffleArr<T>(arr: T[], rng: Rng): T[] { return shuffle(arr, rng); }
+
+export function gcd(a: number, b: number): number {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { [a, b] = [b, a % b]; }
+  return a;
+}
+export function isPrime(n: number): boolean {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
+}
+/** Fattori primi con molteplicità, es. primeFactors(60)=[2,2,3,5]. */
+export function primeFactors(n: number): number[] {
+  const out: number[] = [];
+  let x = Math.abs(n);
+  for (let d = 2; d * d <= x; d++) while (x % d === 0) { out.push(d); x /= d; }
+  if (x > 1) out.push(x);
+  return out;
+}
+export function digitSum(n: number): number {
+  return String(Math.abs(n)).split("").reduce((s, c) => s + Number(c), 0);
+}
+export const divisibleBy = (n: number, d: number) => n % d === 0;
+
+/** Formato decimale tedesco: 1234.5 -> "1.234,5"; trim zeri finali. */
+export function formatDecimalDE(n: number, maxFrac = 3): string {
+  const s = n.toLocaleString("de-DE", { maximumFractionDigits: maxFrac });
+  return s;
+}
+/** Parsing input tedesco: "1.234,5" / "-3,5" / "42" -> number (NaN se invalido). */
+export function parseGermanNumber(input: string): number {
+  const cleaned = input.trim().replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+  return Number(cleaned);
+}
+
+export const rectArea = (w: number, h: number) => w * h;
+export const rectPerimeter = (w: number, h: number) => 2 * (w + h);
+export const cuboidSurface = (a: number, b: number, c: number) => 2 * (a * b + a * c + b * c);
+export const cuboidVolume = (a: number, b: number, c: number) => a * b * c;
+
+/** Conversioni unità: fattori verso unità base. */
+export const UNIT_FACTORS: Record<string, Record<string, number>> = {
+  length: { mm: 0.001, cm: 0.01, dm: 0.1, m: 1, km: 1000 },
+  mass: { mg: 0.001, g: 1, kg: 1000, t: 1_000_000 },
+  money: { ct: 0.01, "€": 1 },
+  time: { s: 1, min: 60, h: 3600, d: 86400 },
+  area: { "mm²": 0.000001, "cm²": 0.0001, "dm²": 0.01, "m²": 1, a: 100, ha: 10000, "km²": 1_000_000 },
+};
+export function convertUnit(value: number, kind: string, from: string, to: string): number {
+  const table = UNIT_FACTORS[kind];
+  return (value * table[from]) / table[to];
+}
+/** Dreisatz proporzionale: a -> b, c -> ? */
+export const dreisatz = (a: number, b: number, c: number) => (b / a) * c;
+/** Maßstab 1:k — da carta a realtà (stessa unità) e viceversa. */
+export const scaleToReal = (mapValue: number, k: number) => mapValue * k;
+export const scaleToMap = (realValue: number, k: number) => realValue / k;
+
+/** Angolo (gradi 0..180) in B del triangolo A-B-C. */
+export function angleAt(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number {
+  const v1 = [ax - bx, ay - by], v2 = [cx - bx, cy - by];
+  const dot = v1[0] * v2[0] + v1[1] * v2[1];
+  const m = Math.hypot(...v1) * Math.hypot(...v2);
+  return (Math.acos(Math.min(1, Math.max(-1, dot / m))) * 180) / Math.PI;
+}
+export const distance = (ax: number, ay: number, bx: number, by: number) =>
+  Math.hypot(bx - ax, by - ay);
+
+/** Valuta un termine con + − · : parentesi (numeri interi/decimali con punto). */
+export function evalTerm(expr: string): number {
+  const tokens = expr.replace(/−/g, "-").replace(/×/g, "·").match(/\d+(?:\.\d+)?|[+\-·:()]/g);
+  if (!tokens) return NaN;
+  const toks: string[] = tokens;
+  let pos = 0;
+  const peek = () => toks[pos];
+  function parseExpr(): number {
+    let v = parseTerm();
+    while (peek() === "+" || peek() === "-") { const op = toks[pos++]; const r = parseTerm(); v = op === "+" ? v + r : v - r; }
+    return v;
+  }
+  function parseTerm(): number {
+    let v = parseFactor();
+    while (peek() === "·" || peek() === ":") { const op = toks[pos++]; const r = parseFactor(); v = op === "·" ? v * r : v / r; }
+    return v;
+  }
+  function parseFactor(): number {
+    if (peek() === "-") { pos++; return -parseFactor(); }
+    if (peek() === "+") { pos++; return parseFactor(); }
+    if (peek() === "(") { pos++; const v = parseExpr(); if (peek() === ")") pos++; return v; }
+    return Number(toks[pos++]);
+  }
+  const v = parseExpr();
+  return pos === toks.length ? v : NaN;
 }

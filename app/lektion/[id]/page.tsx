@@ -114,7 +114,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
                   {ui.next[lang]}: {nextLesson.title[lang]} →
                 </Link>
               ) : (
-                <Link className="btn primary" href="/labor">{ui.labChallenge[lang]} →</Link>
+                <Link className="btn primary" href={`/labor/${block.code}`}>{ui.labChallenge[lang]}: {block.labTitle[lang]} →</Link>
               )}
               <Link className="btn ghost" href="/kurs">{ui.backToMap[lang]}</Link>
             </div>

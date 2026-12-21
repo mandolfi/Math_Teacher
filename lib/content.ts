@@ -1,42 +1,18 @@
 // Contenuti come dati strutturati, separati dai componenti.
-// Per aggiungere un blocco: aggiungere un Block con le sue lezioni qui,
-// senza toccare le pagine. Testi originali, allineati al LehrplanPLUS.
-import type { L } from "./i18n";
+// Blocco 5.1.1 qui (fase 1); blocchi fase 2 in lib/blocks/b*.ts.
+// Testi originali, allineati al LehrplanPLUS.
+import type { L } from "./i18n.ts";
+import { t, type Block, type Lesson } from "./types.ts";
+import { block512 } from "./blocks/b512.ts";
+import { block52 } from "./blocks/b52.ts";
+import { block531 } from "./blocks/b531.ts";
+import { block532 } from "./blocks/b532.ts";
+import { block541 } from "./blocks/b541.ts";
+import { block542 } from "./blocks/b542.ts";
 
-export type Visual =
-  | { kind: "place"; n: number; highlightPos?: number; showValues?: boolean }
-  | { kind: "line"; min: number; max: number; step: number; markers: { v: number; label?: string; tone?: "a" | "b" | "c" }[]; bracket?: [number, number] }
-  | { kind: "round"; n: number; place: number }
-  | { kind: "betrag"; values: number[] };
+export type { Visual, AnimStep, Lesson, Block } from "./types.ts";
 
-export interface AnimStep { caption: L; visual: Visual }
-export interface Lesson {
-  id: string;
-  minutes: number;
-  title: L;
-  hook: L;
-  explain: L[];
-  terms: { de: string; gloss: L }[];
-  animation: AnimStep[];
-  example: { question: L; steps: L[] };
-  mistake: L;
-  remember: [L, L, L];
-  check: { question: L; options: string[]; answer: number; explain: L };
-}
-export interface Block {
-  code: string;
-  nameDe: string;
-  hours: number;
-  short: L;
-  available: boolean;
-  lessons: Lesson[];
-  labTitle?: L;
-}
-
-const t = (de: string, it: string, en: string): L => ({ de, it, en });
-
-export const blocks: Block[] = [
-  {
+const block511: Block = {
     code: "5.1.1",
     nameDe: "Natürliche Zahlen und ihre Erweiterung zu den ganzen Zahlen",
     hours: 12,
@@ -47,6 +23,13 @@ export const blocks: Block[] = [
     ),
     available: true,
     labTitle: t("Die lebendige Zahlengerade", "La retta numerica viva", "The living number line"),
+    labXp: 60,
+    labGoal: t(
+      "Bringe 6 Zahlen an ihren richtigen Platz auf der Zahlengeraden — auch die negativen. Danach vergleichst du Beträge und arbeitest mit einer anderen Skala. Schaffst du alle 3 Runden, gibt es 60 XP.",
+      "Metti 6 numeri al posto giusto sulla retta — anche quelli negativi. Poi confronti i Betrag e lavori con una scala diversa. Se superi tutti e 3 i round, guadagni 60 XP.",
+      "Put 6 numbers in their correct place on the number line — including the negatives. Then you compare Beträge and work with a different scale. Clear all 3 rounds to earn 60 XP."
+    ),
+    prerequisites: [],
     lessons: [
       {
         id: "grosse-zahlen",
@@ -361,37 +344,10 @@ export const blocks: Block[] = [
         },
       },
     ],
-  },
-  {
-    code: "5.1.2", hours: 18, available: false, lessons: [],
-    nameDe: "Addition und Subtraktion ganzer Zahlen",
-    short: t("Plus und Minus mit negativen Zahlen — Guthaben und Schulden.", "Addizioni e sottrazioni con i negativi — crediti e debiti.", "Adding and subtracting with negatives — credit and debt."),
-  },
-  {
-    code: "5.2", hours: 14, available: false, lessons: [],
-    nameDe: "Geometrische Figuren und Lagebeziehungen",
-    short: t("Koordinaten, Winkel, Vierecke.", "Coordinate, angoli, quadrilateri.", "Coordinates, angles, quadrilaterals."),
-  },
-  {
-    code: "5.3.1", hours: 20, available: false, lessons: [],
-    nameDe: "Multiplikation und Division ganzer Zahlen",
-    short: t("Mal und geteilt, Primzahlen, Potenzen.", "Moltiplicazioni, divisioni, numeri primi, potenze.", "Multiplication, division, primes, powers."),
-  },
-  {
-    code: "5.3.2", hours: 14, available: false, lessons: [],
-    nameDe: "Verbindung der Grundrechenarten bei ganzen Zahlen",
-    short: t("Punkt vor Strich, Klammern, geschickt rechnen.", "Punkt vor Strich, parentesi, calcoli furbi.", "Order of operations, brackets, clever calculating."),
-  },
-  {
-    code: "5.4.1", hours: 18, available: false, lessons: [],
-    nameDe: "Geld, Länge, Masse und Zeit",
-    short: t("Einheiten umrechnen, Dreisatz, Maßstab.", "Conversioni di unità, Dreisatz, scala.", "Converting units, rule of three, scale."),
-  },
-  {
-    code: "5.4.2", hours: 16, available: false, lessons: [],
-    nameDe: "Flächeninhalt",
-    short: t("Flächen messen und zerlegen, Oberfläche des Quaders.", "Misurare e scomporre aree, superficie del parallelepipedo.", "Measuring and splitting areas, surface of a cuboid."),
-  },
+};
+
+export const blocks: Block[] = [
+  block511, block512, block52, block531, block532, block541, block542,
 ];
 
 export const firstBlock = blocks[0];

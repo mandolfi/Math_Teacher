@@ -12,6 +12,8 @@ export default function Header() {
     { href: "/kurs", label: ui.navMap[p.lang] },
     { href: "/labor", label: ui.navLab[p.lang] },
     { href: "/uebungen", label: ui.navExercises[p.lang] },
+    { href: "/wiederholen", label: ui.navReview[p.lang] },
+    { href: "/schulaufgabe", label: ui.navExam[p.lang] },
   ];
   return (
     <header className="header">

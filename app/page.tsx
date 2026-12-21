@@ -44,16 +44,14 @@ export default function Home() {
         <p className="lead">{ui.blocksSub[lang]}</p>
         <div className="block-list">
           {blocks.map((b) => (
-            <div key={b.code} className={`block-row${b.available ? "" : " soon"}`}>
+            <div key={b.code} className="block-row">
               <span className="block-code">{b.code}</span>
               <div>
                 <h3>{b.nameDe}</h3>
                 <p>{b.short[lang]}</p>
                 <p className="small">{fill(ui.hours[lang], { n: b.hours })}</p>
               </div>
-              <span className={`badge${b.available ? "" : " soon"}`}>
-                {b.available ? ui.available[lang] : ui.comingSoon[lang]}
-              </span>
+              <span className="badge">{ui.available[lang]}</span>
             </div>
           ))}
         </div>

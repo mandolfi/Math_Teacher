@@ -5,32 +5,47 @@ Lezioni brevi con animazioni a passi e numeri veri, laboratori-challenge manipol
 esercizi generati con diagnosi dell'errore specifico. Lingue: **DE** (default), IT, EN —
 i termini scolastici restano in tedesco.
 
-## Stato: Fase 1 (locale)
+Live: https://mathe-teacher.vercel.app
 
-- Landing, mappa dei 7 Lernbereiche (5.1.1 attivo, gli altri "in arrivo")
-- Blocco **5.1.1** completo: 4 lezioni, laboratorio «Retta numerica viva» (3 round, 60 XP),
-  esercizi generati (6 tipi × 3 livelli) con feedback diagnostico
-- Progressi in `localStorage` (XP, lezioni, laboratorio, statistiche errori), azzerabili dalla mappa
-- Nessun login, nessuna risorsa esterna (fase 3 del PRD)
+## Stato: Fase 2
+
+Tutti e **7 i Lernbereiche** completi (112 ore indicative):
+
+- **28 lezioni** (4 per blocco) con struttura fissa: aggancio, spiegazione, glossario,
+  animazione a passi, esempio svolto, errore tipico, 3 cose da ricordare, mini-check
+- **7 laboratori-challenge** manipolabili (retta numerica viva, conto in banca,
+  geometria dinamica, fabbrica dei numeri primi, macchina dei termini,
+  mercato e misure, pavimenta la stanza), XP 60–70
+- **Esercizi generati** per ogni blocco (3 livelli), feedback che diagnostica
+  l'errore specifico (tassonomia PRD), secondo tentativo guidato, soluzione passo passo
+- **Ripasso adattivo** (`/wiederholen`): sessioni mirate sugli errori più frequenti,
+  segnalazione dei prerequisiti deboli
+- **Simulazioni Schulaufgabe** (`/schulaufgabe`): per blocco e miste, calcolo +
+  costruzione + Sachaufgabe con ragionamento guidato, timer opzionale,
+  correzione con punteggio e analisi per tipo di errore
+- Progressi in `localStorage` (schema migrato dalla fase 1 senza perdite)
+- Nessun login: è la fase 3 del PRD (Neon Auth + progressi su database + vista genitore)
 
 ## Avvio locale
 
 ```bash
 npm install
 npm run dev     # http://localhost:3200
-npm test        # test del motore matematico (node --test)
-npm run build && npm start   # produzione locale, porta 3200
+npm test        # test motore/contenuti (node --test)
+npm run build && npm start
 ```
 
 ## Struttura
 
-- `lib/content.ts` — contenuti come dati strutturati (blocchi, lezioni, animazioni):
-  i blocchi successivi si aggiungono qui senza toccare le pagine
-- `lib/math.ts` — motore matematico puro: generazione esercizi verificati, diagnosi errori
-- `lib/i18n.ts` — testi interfaccia e feedback DE/IT/EN
-- `lib/progress.tsx` — stato progressi + lingua (localStorage)
-- `app/` — landing `/`, mappa `/kurs`, lezioni `/lektion/[id]`, laboratorio `/labor`, esercizi `/uebungen`
-- `components/` — header, renderer SVG (retta numerica, Stellenwert, Betrag), animazione a passi
-- `tests/math.test.ts` — test del motore
-
-PRD completo: `~/workspace/your_files/prd-matematica-classe-5/PRD-matematica-classe-5.md`
+- `lib/content.ts` + `lib/blocks/b*.ts` — blocchi e lezioni come dati strutturati
+- `lib/gen/b*.ts` — generatori esercizi per blocco (contratto in `lib/exercise-types.ts`)
+- `lib/math.ts` — motore matematico puro e helper (primi, unità, termini, geometria)
+- `lib/adaptive.ts` — ripasso adattivo e prerequisiti deboli
+- `lib/schulaufgabe.ts` — Sachaufgaben con ragionamento guidato
+- `lib/i18n.ts` — testi interfaccia, feedback e nomi errori DE/IT/EN
+- `lib/progress.tsx` / `lib/progress-types.ts` — progressi locali + migrazione schema
+- `app/` — `/`, `/kurs`, `/lektion/[id]`, `/labor`, `/labor/[code]`, `/uebungen`,
+  `/wiederholen`, `/schulaufgabe`
+- `components/` — header, renderer visual SVG, animazione a passi,
+  carta esercizio unificata, laboratori in `components/labs/`
+- `tests/` — test motore, contenuti e generatori per blocco
