@@ -7,7 +7,7 @@ i termini scolastici restano in tedesco.
 
 Live: https://mathe-teacher.vercel.app
 
-## Stato: Fase 2
+## Stato: Fase 3 (account e progressi salvati)
 
 Tutti e **7 i Lernbereiche** completi (112 ore indicative):
 
@@ -23,8 +23,16 @@ Tutti e **7 i Lernbereiche** completi (112 ore indicative):
 - **Simulazioni Schulaufgabe** (`/schulaufgabe`): per blocco e miste, calcolo +
   costruzione + Sachaufgabe con ragionamento guidato, timer opzionale,
   correzione con punteggio e analisi per tipo di errore
-- Progressi in `localStorage` (schema migrato dalla fase 1 senza perdite)
-- Nessun login: è la fase 3 del PRD (Neon Auth + progressi su database + vista genitore)
+- **Account gratuito** (Google o email/password con recupero, nickname invece
+  del nome vero): demo e contenuti restano accessibili senza login, con
+  progressi in `localStorage`; con account i progressi si salvano su Neon
+  Postgres e si sincronizzano tra dispositivi (migrazione automatica dei
+  progressi locali al primo accesso, merge unione/max senza perdite)
+- **Vista genitore** in sola lettura in `/konto` (progressi per blocco,
+  punti forti/deboli, cosa ripassare), export dati JSON e cancellazione
+  account self-service; pagine `/privacy` e `/terms` DE/IT/EN
+- Senza variabili env (locale/CI) build e app funzionano in modalità ospite:
+  il login mostra uno stato "non configurato" pulito
 
 ## Avvio locale
 
@@ -43,9 +51,14 @@ npm run build && npm start
 - `lib/adaptive.ts` — ripasso adattivo e prerequisiti deboli
 - `lib/schulaufgabe.ts` — Sachaufgaben con ragionamento guidato
 - `lib/i18n.ts` — testi interfaccia, feedback e nomi errori DE/IT/EN
-- `lib/progress.tsx` / `lib/progress-types.ts` — progressi locali + migrazione schema
+- `lib/progress.tsx` / `lib/progress-types.ts` — progressi locali + sync account
+- `lib/progress-merge.ts` — sanitizzazione/merge progressi (puro, testato)
+- `lib/auth/` + `lib/db.ts` — Neon Auth e Neon Postgres (pattern AI Teacher,
+  database separato; env: `DATABASE_URL`, `NEON_AUTH_BASE_URL`,
+  `NEON_AUTH_COOKIE_SECRET`, collegate dall'integrazione Neon su Vercel)
 - `app/` — `/`, `/kurs`, `/lektion/[id]`, `/labor`, `/labor/[code]`, `/uebungen`,
-  `/wiederholen`, `/schulaufgabe`
+  `/wiederholen`, `/schulaufgabe`, `/login`, `/signup`, `/forgot-password`,
+  `/reset-password`, `/konto`, `/privacy`, `/terms`, API in `app/api/`
 - `components/` — header, renderer visual SVG, animazione a passi,
   carta esercizio unificata, laboratori in `components/labs/`
 - `tests/` — test motore, contenuti e generatori per blocco

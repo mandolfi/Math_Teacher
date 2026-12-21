@@ -5,7 +5,9 @@ import { LANGS, ui } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 
 export default function Header() {
-  const { p, xp, setLang } = useProgress();
+  const { p, xp, setLang, accountStatus, user, syncState, signOut } = useProgress();
+  const nickname = (user?.name?.trim().split(/\s+/)[0] || user?.email?.split("@")[0] || "")
+    .slice(0, 18);
   const path = usePathname();
   const links = [
     { href: "/", label: ui.navHome[p.lang] },
@@ -31,6 +33,24 @@ export default function Header() {
       </nav>
       <div className="header-right">
         <span className="xp" title="XP">★ {xp} XP</span>
+        {accountStatus === "signed-in" ? (
+          <>
+            <Link href="/konto" className={`account-chip${path === "/konto" ? " active" : ""}`}
+              title={syncState === "synced" ? ui.syncSaved[p.lang]
+                : syncState === "syncing" ? ui.syncSaving[p.lang]
+                : syncState === "offline" ? ui.syncOffline[p.lang] : ui.navAccount[p.lang]}>
+              {syncState === "synced" ? "✓ " : syncState === "offline" ? "⚠ " : ""}
+              {nickname || ui.navAccount[p.lang]}
+            </Link>
+            <button type="button" className="link-btn" onClick={() => void signOut()}>
+              {ui.signOut[p.lang]}
+            </button>
+          </>
+        ) : (
+          <Link href="/login" className={`account-chip${path === "/login" || path === "/signup" ? " active" : ""}`}>
+            {ui.navSignIn[p.lang]}
+          </Link>
+        )}
         <div className="lang-switch" role="group" aria-label="Sprache / Lingua / Language">
           {LANGS.map((l) => (
             <button key={l.code} onClick={() => setLang(l.code)}

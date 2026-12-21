@@ -6,7 +6,7 @@ import { useProgress } from "@/lib/progress";
 import { NumberLineSvg } from "@/components/Visual";
 
 export default function Home() {
-  const { p } = useProgress();
+  const { p, accountStatus } = useProgress();
   const lang = p.lang;
   return (
     <>
@@ -23,6 +23,9 @@ export default function Home() {
             ▶ {ui.startDemo[lang]}
           </Link>
           <Link className="btn ghost" href="/kurs">{ui.seeMap[lang]}</Link>
+          {accountStatus !== "signed-in" && (
+            <Link className="btn ghost" href="/signup">{ui.createAccountCta[lang]}</Link>
+          )}
         </div>
         <p className="small">{ui.noLogin[lang]}</p>
       </section>
