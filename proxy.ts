@@ -27,6 +27,11 @@ export default auth.middleware({
     "/konto",
     "/privacy",
     "/terms",
+    // Own API routes enforce the session themselves; the middleware
+    // must not redirect them to /login for signed-out visitors.
+    "/api/auth-config",
+    "/api/progress",
+    "/api/account",
   ],
 });
 
