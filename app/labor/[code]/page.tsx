@@ -6,13 +6,34 @@ import { blocks } from "@/lib/content";
 import { fill, ui } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { weakPrerequisites } from "@/lib/adaptive";
-import Lab511 from "@/components/labs/Lab511";
-import Lab512 from "@/components/labs/Lab512";
-import Lab52 from "@/components/labs/Lab52";
-import Lab531 from "@/components/labs/Lab531";
-import Lab532 from "@/components/labs/Lab532";
-import Lab541 from "@/components/labs/Lab541";
-import Lab542 from "@/components/labs/Lab542";
+import dynamic from "next/dynamic";
+import type { Lang } from "@/lib/i18n";
+
+// Code-splitting (fase 4): ogni laboratorio è un chunk separato, caricato
+// solo quando il bambino lo avvia davvero — la pagina del laboratorio e
+// il resto del sito non pagano il peso di tutti e 7 i lab.
+const LAB_LOADING: Record<Lang, string> = {
+  de: "Labor wird geladen …",
+  it: "Caricamento del laboratorio …",
+  en: "Loading the lab …",
+};
+
+function LabLoading() {
+  const { p } = useProgress();
+  return (
+    <div className="lab-stage" role="status" aria-live="polite">
+      <p style={{ margin: 0 }}>⚗ {LAB_LOADING[p.lang]}</p>
+    </div>
+  );
+}
+
+const Lab511 = dynamic(() => import("@/components/labs/Lab511"), { ssr: false, loading: LabLoading });
+const Lab512 = dynamic(() => import("@/components/labs/Lab512"), { ssr: false, loading: LabLoading });
+const Lab52 = dynamic(() => import("@/components/labs/Lab52"), { ssr: false, loading: LabLoading });
+const Lab531 = dynamic(() => import("@/components/labs/Lab531"), { ssr: false, loading: LabLoading });
+const Lab532 = dynamic(() => import("@/components/labs/Lab532"), { ssr: false, loading: LabLoading });
+const Lab541 = dynamic(() => import("@/components/labs/Lab541"), { ssr: false, loading: LabLoading });
+const Lab542 = dynamic(() => import("@/components/labs/Lab542"), { ssr: false, loading: LabLoading });
 
 const LABS: Record<string, React.ComponentType<{ lang: "de" | "it" | "en"; onComplete: () => void }>> = {
   "5.1.1": Lab511,

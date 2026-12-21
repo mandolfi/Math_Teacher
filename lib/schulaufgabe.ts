@@ -2,7 +2,7 @@
 // (scegli il Rechenweg) + calcolo. Template originali, valori verificati.
 import { formatDE, formatDecimalDE, ri2, shuffleArr, type Rng } from "./math.ts";
 import { t } from "./types.ts";
-import type { GenExercise } from "./exercise-types.ts";
+import type { ExerciseDef, ExerciseLevel, GenExercise } from "./exercise-types.ts";
 
 interface SachPair { reasoning: GenExercise; numeric: GenExercise }
 
@@ -141,3 +141,35 @@ function makeSachPairRaw(block: string, rng: Rng): SachPair {
 }
 
 export { formatDE };
+
+/**
+ * Scelta def per i compiti di calcolo della Schulaufgabe (fase 4, pura):
+ * - niente Boss (livello 4 non è da esame), niente tipi interni sach*
+ *   del ragionamento (sachReasoning/sachNumeric sono la coppia dedicata);
+ * - almeno una vera Sachaufgabe testuale (def.sach) tra i compiti calc,
+ *   se il pool del blocco ne contiene una;
+ * - tipi distinti finché il pool lo permette.
+ * Il formato esame resta 5 calc + costruzione + ragionamento + sach.
+ */
+export function pickCalcDefs(pool: ExerciseDef<ExerciseLevel>[], rng: Rng, count = 5): ExerciseDef<ExerciseLevel>[] {
+  const calcPool = pool.filter(
+    (d) => !d.boss && d.type !== "sachReasoning" && d.type !== "sachNumeric"
+  );
+  const sachPool = calcPool.filter((d) => d.sach || d.type.startsWith("sach"));
+  const chosen: ExerciseDef<ExerciseLevel>[] = [];
+  const used = new Set<string>();
+  const take = (from: ExerciseDef<ExerciseLevel>[]) => {
+    const fresh = from.filter((d) => !used.has(d.type));
+    const src = fresh.length > 0 ? fresh : from;
+    if (src.length === 0) return;
+    const def = src[Math.floor(rng() * src.length)];
+    used.add(def.type);
+    chosen.push(def);
+  };
+  // prima la Sachaufgabe garantita, poi il resto misto
+  if (sachPool.length > 0 && count > 0) take(sachPool);
+  let guard = 0;
+  while (chosen.length < count && calcPool.length > 0 && guard++ < 200) take(calcPool);
+  // mescola: la Sachaufgabe non deve essere sempre il primo compito
+  return shuffleArr(chosen, rng);
+}

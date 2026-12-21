@@ -354,11 +354,44 @@ export function formatDecimalDE(n: number, maxFrac = 3): string {
   const s = n.toLocaleString("de-DE", { maximumFractionDigits: maxFrac });
   return s;
 }
-/** Parsing input tedesco: "1.234,5" / "-3,5" / "42" -> number (NaN se invalido). */
+/**
+ * Parsing input tedesco: "1.234,5" / "-3,5" / "−3,5" (meno tipografico) /
+ * "+42" / ",5" -> number (NaN se invalido: doppia virgola, virgola finale,
+ * lettere, segno in mezzo). Il punto è solo separatore delle migliaia.
+ */
 export function parseGermanNumber(input: string): number {
-  const cleaned = input.trim().replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
-  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
-  return Number(cleaned);
+  const cleaned = input.trim().replace(/\s/g, "").replace(/−/g, "-");
+  if (!/^[+-]?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(cleaned)
+    && !/^[+-]?,\d+$/.test(cleaned)) return NaN;
+  return Number(cleaned.replace(/\./g, "").replace(",", "."));
+}
+
+export type MathKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+  | "minus" | "comma" | "backspace" | "clear";
+
+/**
+ * Tastiera matematica (fase 4, pura): applica un tasto al testo corrente.
+ * Niente doppia virgola, niente zeri iniziali infiniti, minus fa toggle
+ * del segno. Il risultato resta sempre editabile anche da tastiera fisica.
+ */
+export function applyMathKey(input: string, key: MathKey): string {
+  if (key === "clear") return "";
+  if (key === "backspace") return input.slice(0, -1);
+  if (key === "minus") {
+    if (input.startsWith("-") || input.startsWith("−")) return input.slice(1);
+    return "-" + input;
+  }
+  if (key === "comma") {
+    if (input.includes(",")) return input;
+    if (input === "" ) return "0,";
+    if (input === "-") return "-0,";
+    return input + ",";
+  }
+  // cifra
+  if (input === "0") return key;
+  if (input === "-0") return "-" + key;
+  if (input.replace(/[^0-9]/g, "").length >= 12) return input;
+  return input + key;
 }
 
 export const rectArea = (w: number, h: number) => w * h;

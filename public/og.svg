@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fdf8ef"/>
+  <rect x="64" y="64" width="1072" height="502" rx="36" fill="#ffffff" stroke="#e4dcc9" stroke-width="4"/>
+  <g font-family="Avenir Next, Segoe UI, system-ui, sans-serif">
+    <text x="120" y="168" font-size="34" font-weight="800" letter-spacing="4" fill="#0e7c66">5. KLASSE · GYMNASIUM BAYERN · LEHRPLANPLUS</text>
+    <text x="120" y="268" font-size="92" font-weight="800" fill="#22304a">Mathe Teacher</text>
+    <text x="120" y="344" font-size="44" font-weight="600" fill="#37465f">Mathe verstehen, nicht nur üben.</text>
+    <text x="120" y="404" font-size="34" fill="#5b6a82">28 Lektionen · 7 Labore · Fehlerdiagnose · DE / IT / EN</text>
+  </g>
+  <line x1="160" y1="492" x2="1040" y2="492" stroke="#0e7c66" stroke-width="10" stroke-linecap="round"/>
+  <polygon points="1040,492 1004,472 1004,512" fill="#0e7c66"/>
+  <g stroke="#22304a" stroke-width="7" stroke-linecap="round">
+    <line x1="320" y1="468" x2="320" y2="516"/>
+    <line x1="600" y1="468" x2="600" y2="516"/>
+    <line x1="880" y1="468" x2="880" y2="516"/>
+  </g>
+  <circle cx="320" cy="492" r="20" fill="#e8a13a"/>
+  <circle cx="600" cy="492" r="20" fill="#d9534f"/>
+  <circle cx="880" cy="492" r="20" fill="#0e7c66"/>
+</svg>

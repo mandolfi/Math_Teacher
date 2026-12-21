@@ -30,6 +30,7 @@ interface Ctx {
   isLabDone: (blockCode: string) => boolean;
   recordExercise: (solved: boolean, correctFirstTry: boolean, errorTag?: ErrorTag) => void;
   recordSchulaufgabe: (r: SchulaufgabeResult) => void;
+  recordBossBadge: (blockCode: string) => void;
   recordErrors: (tags: ErrorTag[]) => void;
   reset: () => void;
 }
@@ -67,6 +68,12 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) local = migrateProgress(JSON.parse(raw));
+      // Migrazione badge Boss fase 4 (registro locale provvisorio -> progressi sync)
+      try {
+        const legacy = JSON.parse(localStorage.getItem("mathe-teacher-boss-badges-v1") ?? "[]") as { block?: unknown }[];
+        const codes = legacy.map((b) => b?.block).filter((c): c is string => typeof c === "string");
+        if (codes.length) local = { ...local, bossBadges: [...new Set([...local.bossBadges, ...codes])] };
+      } catch { /* registro legacy illeggibile: ignorato */ }
     } catch { /* progressi locali non leggibili: si riparte da zero */ }
     setP(local);
     setLoaded(true);
@@ -204,6 +211,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       })),
     recordSchulaufgabe: (r) =>
       setP((s) => ({ ...s, schulaufgaben: [r, ...s.schulaufgaben].slice(0, 30) })),
+    recordBossBadge: (blockCode) =>
+      setP((s) => (s.bossBadges.includes(blockCode)
+        ? s
+        : { ...s, bossBadges: [...s.bossBadges, blockCode] })),
     recordErrors: (tags) =>
       setP((s) => {
         const errors = { ...s.errors };

@@ -1,0 +1,64 @@
+/* Fase 4: tastiera matematica, combo/missione, feedback animato.
+   Modulo locale: globals.css non si tocca (lavoro in parallelo). */
+.keyboard {
+  display: grid; grid-template-columns: repeat(4, minmax(56px, 72px));
+  gap: 8px; margin-top: 12px;
+}
+.key {
+  min-height: 52px; border-radius: 12px; border: 2px solid var(--line, #e4dcc9);
+  background: var(--card, #fff); color: var(--ink, #22304a);
+  font: inherit; font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.key:active { background: #eef4f1; }
+.key:disabled { opacity: .4; cursor: default; }
+.keyWide { grid-column: span 2; }
+.keyEnter { background: var(--teal, #0e7c66); color: #fff; border-color: transparent; }
+.hud {
+  display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+  margin: 14px 0; font-weight: 800;
+}
+.hudItem {
+  background: #fdf3df; border: 2px solid var(--amber, #e8a13a);
+  border-radius: 999px; padding: 8px 16px; min-height: 44px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.mission { margin: 14px 0; }
+.missionBar {
+  height: 18px; border-radius: 999px; background: #eee5cf;
+  overflow: hidden; border: 2px solid var(--line, #e4dcc9);
+}
+.missionFill {
+  height: 100%; background: var(--teal, #0e7c66); border-radius: 999px;
+  transition: width .45s ease;
+}
+.suggestion {
+  background: #e7f3ee; border: 2px solid var(--teal, #0e7c66);
+  border-radius: 14px; padding: 12px 16px; margin: 12px 0;
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+.timerToggle {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+  min-height: 48px; font-weight: 700;
+}
+.timerToggle input { width: 26px; height: 26px; }
+.timerValue { font-variant-numeric: tabular-nums; font-weight: 800; }
+.pointsToast {
+  display: inline-block; font-weight: 900; color: var(--teal-dark, #0a5f4f);
+  animation: pop .5s ease;
+}
+.pop { animation: pop .45s ease; }
+.shake { animation: shake .4s ease; }
+@keyframes pop {
+  0% { transform: scale(.85); opacity: 0; }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop, .shake, .pointsToast { animation: none; }
+  .missionFill { transition: none; }
+}

@@ -20,11 +20,13 @@ export interface Progress {
   errors: Partial<Record<ErrorTag, number>>;
   attempts: Partial<Record<ErrorTag, number>>;
   schulaufgaben: SchulaufgabeResult[];
+  /** codici blocco con Boss (livello 4) superato — fase 4, sync come il resto */
+  bossBadges: string[];
 }
 
 export const emptyProgress: Progress = {
   lang: "de", lessonsDone: [], labsDone: [], labsXp: {},
-  exerciseXp: 0, solved: 0, errors: {}, attempts: {}, schulaufgaben: [],
+  exerciseXp: 0, solved: 0, errors: {}, attempts: {}, schulaufgaben: [], bossBadges: [],
 };
 
 /** Migra lo schema fase 1 ({labDone:boolean}) senza perdere progressi. */
@@ -39,6 +41,8 @@ export function migrateProgress(raw: unknown): Progress {
   }
   if (!Array.isArray(p.lessonsDone)) p.lessonsDone = [];
   if (!Array.isArray(p.schulaufgaben)) p.schulaufgaben = [];
+  if (!Array.isArray(p.bossBadges)) p.bossBadges = [];
+  p.bossBadges = [...new Set(p.bossBadges.filter((x) => typeof x === "string"))];
   if (!p.errors || typeof p.errors !== "object") p.errors = {};
   if (!p.attempts || typeof p.attempts !== "object") p.attempts = {};
   return p;

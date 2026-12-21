@@ -1,0 +1,160 @@
+/* Fase 4 filone 1: stili locali lezioni interattive (globals.css non toccato). */
+
+.mission {
+  background: linear-gradient(135deg, #0e7c66, #0a5f4f);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin: 18px 0 6px;
+  box-shadow: 0 10px 24px rgba(10, 95, 79, 0.25);
+}
+.mission h2 { margin: 0 0 8px; color: #ffd97a; font-size: 1.35rem; }
+.mission p { margin: 0; font-size: 1.08rem; max-width: 42em; }
+
+.progressWrap { margin: 18px 0 4px; }
+.progressTop {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.progressLabel { font-weight: 800; font-size: 0.92rem; color: var(--muted); }
+.xpChip {
+  font-weight: 800; color: #9a6a12; background: #fdeecb;
+  padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+}
+.segments { display: flex; gap: 6px; }
+.segment {
+  flex: 1; min-height: 44px; border-radius: 12px; border: 2px solid var(--line);
+  background: var(--card); color: var(--muted);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 0.82rem; font-weight: 700; padding: 6px 4px; text-align: center;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+.segmentDone { background: #e7f3ee; border-color: var(--teal); color: var(--teal-dark); }
+@media (max-width: 640px) { .segment span { display: none; } .segment { min-height: 40px; } }
+
+.card {
+  background: var(--card); border: 2px solid var(--line);
+  border-radius: var(--radius); padding: 20px 22px; margin: 14px 0;
+}
+.cardPredict { border-color: var(--amber); background: #fffaf0; }
+.cardCheckpoint { border-color: var(--teal); }
+.card h3 { margin: 0 0 6px; font-size: 1.25rem; }
+.sub { color: var(--muted); margin: 0 0 6px; }
+.question { font-size: 1.12rem; font-weight: 700; margin: 10px 0 4px; }
+.xpBadge {
+  display: inline-block; font-weight: 800; color: #9a6a12; background: #fdeecb;
+  border-radius: 999px; padding: 2px 12px; margin-left: 8px; font-size: 0.9rem;
+  vertical-align: middle;
+}
+.feedbackOk, .feedbackHint {
+  border-radius: 14px; padding: 14px 16px; margin-top: 14px;
+}
+.feedbackOk { background: #e7f3ee; border-left: 6px solid var(--teal); }
+.feedbackHint { background: #fdf0ef; border-left: 6px solid var(--coral); }
+.feedbackOk p, .feedbackHint p { margin: 0; }
+
+.explainStep {
+  background: var(--card); border-left: 6px solid var(--teal);
+  border-radius: 0 14px 14px 0; padding: 14px 18px; margin: 12px 0;
+}
+.explainStep p { margin: 0; }
+.stepCount { font-size: 0.85rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; }
+.termsBox { margin-top: 16px; }
+.termsBox summary {
+  cursor: pointer; font-weight: 800; min-height: 44px;
+  display: flex; align-items: center;
+}
+
+.manipVisual { margin: 16px 0 6px; }
+.bigResult {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  font-size: 1.15rem; margin: 12px 0 4px;
+}
+.bigResultValue { font-size: 2rem; font-weight: 800; color: var(--ink); }
+.bigResultValueReached { color: var(--teal-dark); }
+.goalChip {
+  font-weight: 800; background: #f3ead6; border: 2px dashed var(--amber);
+  border-radius: 999px; padding: 4px 14px;
+}
+.goalChipReached { background: #e7f3ee; border: 2px solid var(--teal); color: var(--teal-dark); }
+
+.control { margin: 16px 0; }
+.controlHead {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; flex-wrap: wrap;
+}
+.controlLabel { font-weight: 700; }
+.controlValue { font-weight: 800; font-size: 1.25rem; min-width: 3ch; text-align: right; }
+.controlRow { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.stepBtn {
+  width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%;
+  border: 2px solid var(--ink); background: var(--card); color: var(--ink);
+  font-size: 1.4rem; font-weight: 800; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.stepBtn:disabled { opacity: 0.3; cursor: default; }
+.slider { flex: 1; height: 44px; accent-color: var(--teal); cursor: pointer; }
+.slider:disabled { cursor: default; opacity: 0.6; }
+
+.lineTrack { position: relative; height: 56px; margin: 8px 6px 0; }
+.lineBar {
+  position: absolute; left: 0; right: 0; top: 26px; height: 6px;
+  background: var(--line); border-radius: 999px;
+}
+.lineTick {
+  position: absolute; top: 20px; width: 3px; height: 18px;
+  background: #cbbfa3; border-radius: 2px; transform: translateX(-50%);
+}
+.lineTickLabel {
+  position: absolute; top: 40px; transform: translateX(-50%);
+  font-size: 0.8rem; color: var(--muted); font-weight: 700;
+}
+.lineMarker {
+  position: absolute; top: 12px; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--amber); border: 3px solid var(--ink);
+  transform: translateX(-50%); transition: left 0.15s;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.78rem; color: var(--ink);
+}
+.lineMarkerReached { background: var(--teal); color: #fff; border-color: var(--teal-dark); }
+
+.tileGrid { display: grid; gap: 3px; max-width: 340px; }
+.tile {
+  aspect-ratio: 1; background: #bfe3d8; border: 1px solid var(--teal);
+  border-radius: 4px; min-height: 14px;
+}
+.tileReached { background: var(--teal); }
+
+.coordGrid { position: relative; width: min(280px, 80vw); aspect-ratio: 1; }
+.coordDot {
+  position: absolute; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--amber); border: 3px solid var(--ink);
+  transform: translate(-50%, 50%); transition: left 0.15s, bottom 0.15s;
+}
+.coordDotReached { background: var(--teal); border-color: var(--teal-dark); }
+.coordTarget {
+  position: absolute; width: 38px; height: 38px; border-radius: 50%;
+  border: 3px dashed var(--coral); transform: translate(-50%, 50%);
+}
+
+.angleSvg { max-width: 320px; width: 100%; height: auto; display: block; }
+
+.tryIt {
+  background: linear-gradient(135deg, #fff7e6, #fdeecb);
+  border: 2px solid var(--amber); border-radius: var(--radius);
+  padding: 20px 22px; margin: 14px 0;
+}
+.tryIt h3 { margin: 0 0 6px; }
+
+/* Dot animazione: area touch >= 44px senza cambiare il look (wrapper locale). */
+.animWrap :global(.anim-dots) { gap: 2px; flex-wrap: wrap; }
+.animWrap :global(.dot) {
+  min-width: 44px; min-height: 44px; background: transparent; position: relative;
+}
+.animWrap :global(.dot)::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px; height: 12px; border-radius: 999px; background: #e4dcc9;
+}
+.animWrap :global(.dot.active)::after { background: var(--teal); }
+.animWrap :global(.anim-controls .btn) { min-width: 52px; min-height: 52px; }

@@ -3,12 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LANGS, ui } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { gamificationTexts, levelForXp } from "@/lib/gamification";
 
 export default function Header() {
   const { p, xp, setLang, accountStatus, user, syncState, signOut } = useProgress();
   const nickname = (user?.name?.trim().split(/\s+/)[0] || user?.email?.split("@")[0] || "")
     .slice(0, 18);
   const path = usePathname();
+  const level = levelForXp(xp).current;
   const links = [
     { href: "/", label: ui.navHome[p.lang] },
     { href: "/kurs", label: ui.navMap[p.lang] },
@@ -32,7 +34,9 @@ export default function Header() {
         ))}
       </nav>
       <div className="header-right">
-        <span className="xp" title="XP">★ {xp} XP</span>
+        <span className="xp" title={`${gamificationTexts.level[p.lang]} ${level.level} · ${level.name[p.lang]}`}>
+          ★ {xp} XP <span className="xp-level" aria-label={`${gamificationTexts.level[p.lang]} ${level.level}`}>· {level.icon} {level.level}</span>
+        </span>
         {accountStatus === "signed-in" ? (
           <>
             <Link href="/konto" className={`account-chip${path === "/konto" ? " active" : ""}`}

@@ -8,9 +8,11 @@ import { authClient } from "@/lib/auth/client";
 import { ui } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import ParentView from "@/components/ParentView";
+import { BadgeCollection, LevelCard } from "@/components/Badges";
+import { blocks } from "@/lib/content";
 
 export default function Konto() {
-  const { p, accountStatus, user, syncState, signOut, clearAfterAccountDelete } = useProgress();
+  const { p, xp, accountStatus, user, syncState, signOut, clearAfterAccountDelete } = useProgress();
   const lang = p.lang;
   const [deleteStep, setDeleteStep] = useState<0 | 1>(0);
   const [deleteText, setDeleteText] = useState("");
@@ -77,6 +79,8 @@ export default function Konto() {
               <Link className="btn ghost" href="/login">{ui.navSignIn[lang]}</Link>
               <Link className="btn ghost" href="/kurs">{ui.navMap[lang]}</Link>
             </div>
+            <LevelCard xp={xp} lang={lang} />
+            <BadgeCollection progress={p} blocks={blocks} lang={lang} />
           </>
         )}
       </>

@@ -4,7 +4,11 @@ import type { AnimStep } from "@/lib/content";
 import { fill, ui, type Lang } from "@/lib/i18n";
 import Visual from "./Visual";
 
-export default function Animation({ steps, lang }: { steps: AnimStep[]; lang: Lang }) {
+export default function Animation({ steps, lang, onStepChange }: {
+  steps: AnimStep[]; lang: Lang;
+  /** Fase 4: notifica il passo corrente (per la barra avanzamento lezione). */
+  onStepChange?: (index: number, total: number) => void;
+}) {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
 
@@ -18,6 +22,8 @@ export default function Animation({ steps, lang }: { steps: AnimStep[]; lang: La
     }, 3200);
     return () => clearInterval(id);
   }, [playing, steps.length]);
+
+  useEffect(() => { onStepChange?.(i, steps.length); }, [i, steps.length, onStepChange]);
 
   const step = steps[i];
   return (
@@ -46,7 +52,8 @@ export default function Animation({ steps, lang }: { steps: AnimStep[]; lang: La
         {steps.map((_, d) => (
           <button key={d} className={d === i ? "dot active" : "dot"}
             onClick={() => { setPlaying(false); setI(d); }}
-            aria-label={fill(ui.stepOf[lang], { a: d + 1, b: steps.length })} />
+            aria-label={fill(ui.stepOf[lang], { a: d + 1, b: steps.length })}
+            aria-pressed={d === i} aria-current={d === i ? "step" : undefined} />
         ))}
       </div>
     </div>

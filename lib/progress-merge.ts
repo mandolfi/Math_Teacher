@@ -88,7 +88,7 @@ export function parseProgress(raw: unknown): Progress | null {
   // migrateProgress ripara i tipi sbagliati (utile per il locale): per
   // l'input API invece un tipo sbagliato è un errore, va respinto prima.
   const rawObj = raw as Record<string, unknown>;
-  for (const field of ["lessonsDone", "labsDone", "schulaufgaben"] as const) {
+  for (const field of ["lessonsDone", "labsDone", "schulaufgaben", "bossBadges"] as const) {
     if (field in rawObj && !Array.isArray(rawObj[field])) return null;
   }
   for (const field of ["labsXp", "errors", "attempts"] as const) {
@@ -114,6 +114,8 @@ export function parseProgress(raw: unknown): Progress | null {
   if (Object.keys(labsXp).length > MAX_LABS) return null;
   if (!isCount(r.exerciseXp ?? 0, MAX_EXERCISE_XP)) return null;
   if (!isCount(r.solved ?? 0, MAX_SOLVED)) return null;
+  const bossRaw = (r.bossBadges ?? []) as unknown[];
+  if (!Array.isArray(bossRaw) || bossRaw.length > MAX_LABS || !bossRaw.every(isKey)) return null;
   const errors = cleanTagCounts(r.errors);
   const attempts = cleanTagCounts(r.attempts);
   const schulaufgaben = cleanSchulaufgaben(r.schulaufgaben);
@@ -129,6 +131,7 @@ export function parseProgress(raw: unknown): Progress | null {
     errors,
     attempts,
     schulaufgaben,
+    bossBadges: [...new Set(bossRaw as string[])],
   };
 }
 
@@ -174,6 +177,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     schulaufgaben: [...schul.values()]
       .sort((x, y) => y.date.localeCompare(x.date))
       .slice(0, MAX_SCHULAUFGABEN),
+    bossBadges: [...new Set([...(a.bossBadges ?? []), ...(b.bossBadges ?? [])])],
   };
 }
 
@@ -186,5 +190,6 @@ export function progressXp(p: Progress): number {
 export function isProgressEmpty(p: Progress): boolean {
   return p.lessonsDone.length === 0 && p.labsDone.length === 0
     && p.exerciseXp === 0 && p.solved === 0 && p.schulaufgaben.length === 0
+    && (p.bossBadges ?? []).length === 0
     && Object.keys(p.errors).length === 0;
 }

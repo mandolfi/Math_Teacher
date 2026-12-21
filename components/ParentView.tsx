@@ -7,6 +7,7 @@ import { blocks } from "@/lib/content";
 import { blockStatus, weakestTags } from "@/lib/adaptive";
 import { errorNames, fill, ui } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { BadgeCollection, LevelCard } from "@/components/Badges";
 
 export default function ParentView() {
   const { p, xp } = useProgress();
@@ -34,6 +35,7 @@ export default function ParentView() {
         {p.labsDone.length}/7 {ui.labsTitle[lang]} ·{" "}
         {fill(ui.solvedCount[lang], { n: p.solved })}
       </p>
+      <LevelCard xp={xp} lang={lang} />
       <p className="small">
         {lastExam
           ? fill(ui.parentExamLast[lang], {
@@ -104,6 +106,7 @@ export default function ParentView() {
           </p>
         </div>
       </div>
+      <BadgeCollection progress={p} blocks={blocks} lang={lang} />
     </section>
   );
 }

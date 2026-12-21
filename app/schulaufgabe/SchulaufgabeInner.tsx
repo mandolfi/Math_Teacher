@@ -4,7 +4,7 @@ import Link from "next/link";
 import { blocks } from "@/lib/content";
 import { ALL_DEFS, defsForBlock } from "@/lib/gen/index";
 import type { GenExercise } from "@/lib/exercise-types";
-import { makeSachPair } from "@/lib/schulaufgabe";
+import { makeSachPair, pickCalcDefs } from "@/lib/schulaufgabe";
 import { errorNames, fill, ui, type L } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { ErrorTag } from "@/lib/math";
@@ -40,16 +40,11 @@ const txt = {
 
 function buildExam(blockCode: string): ExamTask[] {
   const pool = blockCode === "mixed" ? ALL_DEFS : defsForBlock(blockCode);
-  const calcPool = pool.filter((d) => !d.type.startsWith("sach"));
-  const tasks: ExamTask[] = [];
-  const usedTypes = new Set<string>();
-  let guard = 0;
-  while (tasks.length < 5 && guard++ < 200) {
-    const def = calcPool[Math.floor(Math.random() * calcPool.length)];
-    if (usedTypes.has(def.type) && calcPool.length > 5) continue;
-    usedTypes.add(def.type);
-    tasks.push({ kind: "calc", points: 2, ex: def.generate(tasks.length < 3 ? 2 : 3, Math.random) });
-  }
+  // fase 4: niente Boss, almeno una vera Sachaufgabe tra i calc (pickCalcDefs)
+  const tasks: ExamTask[] = pickCalcDefs(pool, Math.random, 5).map((def, i) => ({
+    kind: "calc" as const, points: 2,
+    ex: def.generate(i < 3 ? 2 : 3, Math.random),
+  }));
   // costruzione
   if (Math.random() < 0.5) {
     tasks.push({ kind: "construction", points: 4, targetAngle: [40, 55, 70, 110, 125, 140][Math.floor(Math.random() * 6)] });

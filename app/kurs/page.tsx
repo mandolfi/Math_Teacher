@@ -5,6 +5,7 @@ import { fill, ui } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { blockStatus, weakPrerequisites, weakestTags } from "@/lib/adaptive";
 import { errorNames } from "@/lib/i18n";
+import { BlockBadgeChip, LevelCard } from "@/components/Badges";
 
 export default function Kurs() {
   const { p, xp, reset } = useProgress();
@@ -39,6 +40,8 @@ export default function Kurs() {
       </p>
       <p className="small">{ui.exploreFree[lang]}</p>
 
+      <LevelCard xp={xp} lang={lang} />
+
       <div className="card" style={{ borderColor: "var(--teal)" }}>
         <h3>{ui.nextStep[lang]}</h3>
         <p style={{ marginBottom: 14 }}>{next.label}</p>
@@ -65,8 +68,11 @@ export default function Kurs() {
                   <p>{b.short[lang]}</p>
                   <p className="small">{fill(ui.hours[lang], { n: b.hours })}</p>
                 </div>
-                <span className={`badge${status === "done" ? " done" : ""}`}>
-                  {status === "done" ? `✓ ${ui.done[lang]}` : status === "in-progress" ? ui.inProgress[lang] : ui.todo[lang]}
+                <span style={{ display: "grid", gap: 8, justifyItems: "end" }}>
+                  <span className={`badge${status === "done" ? " done" : ""}`}>
+                    {status === "done" ? `✓ ${ui.done[lang]}` : status === "in-progress" ? ui.inProgress[lang] : ui.todo[lang]}
+                  </span>
+                  <BlockBadgeChip progress={p} block={b} lang={lang} />
                 </span>
               </div>
 
