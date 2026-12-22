@@ -180,25 +180,32 @@ Questo evita il problema «ho studiato 3 ore sabato, quindi gioco tutta la setti
 
 **Tipi di regola** (tutti configurati dai genitori, per bambino o per famiglia):
 
-1. **Soglia giornaliera → tempo**: «ogni giorno, con ≥ 15 XP → 45 min di Switch».
-2. **Conversione lineare**: «1 XP = 3 minuti» (con tetto giornaliero).
+1. **Soglia + conversione al minuto (regola base)**: «15 XP (≈15 min di studio) → 45 min di Switch, poi 1 XP = 1 minuto di gioco».
+2. **Conversione lineare**: «1 XP = N minuti» (con tetto giornaliero); la regola base è un caso particolare (pacchetto base + 1:1).
 3. **Soglia settimanale → bonus**: «100 XP in settimana → 1 ora extra».
 4. **Obiettivo cumulativo → premio**: «1.000 XP → giocattolo», «5.000 XP → paghetta +€2».
 5. **Premio libero** a catalogo (P2).
 
-I numeri dell'esempio di Marco (15 XP, 45 min, 1.000 XP, 100 XP/settimana) sono valori di partenza **illustrativi**: vanno calibrati (vedi §13).
+Marco ha confermato che **gli XP vanno tutti tarati**: 15 min di studio → 45 min di gioco, poi 1 min per 1 min. Le soglie degli obiettivi a lungo termine (1.000 XP, 100 XP/settimana) restano valori illustrativi da ricalcolare con la nuova scala.
 
-**Calibrazione necessaria con gli XP attuali.** Oggi un esercizio corretto vale 5 XP, quindi **3 esercizi al primo tentativo bastano per i 45 minuti di Switch**: troppo poco per dire «studia ogni giorno». Due strade, da decidere (domanda aperta Q1):
-- aumentare la quantità di esercizi e abbassare il valore per esercizio (es. 1 XP), tenendo la soglia a 15 XP;
-- lasciare 5 XP per esercizio e alzare la soglia giornaliera (es. 60–90 XP).
+**Modello di conversione deciso (Marco, 22/12/2026).** Il gioco si guadagna in base al **tempo di studio effettivo**:
 
-Qualunque scelta, l'obiettivo è che 15 XP richiedano **circa 15–20 minuti di studio reale**, quindi XP ≈ minuti di studio attivo, con adattamento per difficoltà e per classe.
+- i primi **15 minuti di studio** sbloccano i primi **45 minuti di gioco** (il «pacchetto base»);
+- oltre i 15 minuti, **ogni minuto di studio vale un minuto di gioco**.
+
+In formula, con `S` = minuti di studio attivo del giorno: `gioco(S) = 0` se `S < 15` (o proporzionale, vedi Q2), `45 + (S − 15)` se `S ≥ 15`. Esempi: 15 min → 45 min di gioco, 30 min → 60, 45 min → 75.
+
+**XP calibrati sul tempo, non il contrario.** Per tenere un'unica valuta, gli XP sono tarati in modo che **1 XP ≈ 1 minuto di studio attivo di un bambino medio** della classe. La soglia dell'esempio («15 XP → 45 minuti») diventa quindi coerente: 15 XP ≈ 15 minuti di studio. Il numero di XP di ogni esercizio, lezione e laboratorio non è più «5 / 20 / 60» a caso, ma deriva dal tempo mediano misurato per completarlo (con un minimo e un massimo per classe e livello). Oggi 5 XP per esercizio significherebbe 3 esercizi = 15 XP, cioè pochi minuti: va ricalibrato, probabilmente a circa 0,3–1 XP per esercizio breve a seconda del tipo, dopo aver misurato i tempi reali (domanda Q1).
+
+Il tempo mediano per esercizio si misura dai dati di `mt_attempts` (durata per tipo e livello) già nel modello dati. Fino ad avere dati sufficienti si usano stime iniziali e si ricalcola periodicamente.
+
+**Conseguenza per l'anti-abuso.** Il credito si calcola dagli **XP**, non dal tempo grezzo: gli XP già incorporano il tempo atteso, ma non si possono ottenere lasciando l'app aperta o rispondendo a caso (vedi §10). Il tempo attivo misurato serve per la calibrazione, la dashboard e come controllo di coerenza (XP troppo alti rispetto al tempo attivo = anomalia).
 
 ### 6.3 Misura del tempo di studio
 
 - L'app registra **sessioni di studio** con inizio, fine e **tempo attivo** (esclude pause e schede in background; timeout di inattività, es. 60 s).
 - Il tempo mostrato ai genitori è tempo attivo, non tempo «a schermo aperto».
-- Il tempo è informativo e per la dashboard; **la valuta si basa sugli XP, non sul tempo**, per non premiare chi lascia l'app aperta.
+- Il tempo attivo è la **base di calibrazione degli XP** (1 XP ≈ 1 minuto di studio, vedi §6.2) e un controllo di coerenza. **La valuta si calcola dagli XP, non dal tempo grezzo**, per non premiare chi lascia l'app aperta.
 
 ### 6.4 Dashboard
 
@@ -440,7 +447,7 @@ Un solo obiettivo: dimostrare che il meccanismo «prima studi, poi giochi» funz
 Incluso:
 - Famiglia con 1–2 genitori e 1+ bambini, profili con PIN.
 - Studio di **matematica 5ª** (contenuti esistenti) con XP accreditati dal server.
-- **Una regola giornaliera** («X XP = Y minuti») e **obiettivi cumulativi** semplici (target XP → premio testuale).
+- **Una regola giornaliera** (15 min di studio ≈ 15 XP → 45 min di gioco, poi 1:1) e **obiettivi cumulativi** semplici (target XP → premio testuale).
 - Credito giornaliero che scade a fine giornata; tetto giornaliero di XP.
 - **Dashboard genitore base**: XP e tempo attivo (oggi/settimana), esercizi svolti, punti deboli (riuso analisi esistente), premi da consegnare.
 - **Dashboard bambino**: barra di oggi, obiettivi dei genitori, livello e badge.
@@ -480,8 +487,8 @@ Escluso dall'MVP: nuove materie e classi, input per i più piccoli, regole multi
 Da risolvere (con il proprietario del prodotto, Marco) prima o durante la Fase 0/1.
 
 **Economia**
-- **Q1.** Quanto deve valere un esercizio? Oggi 5 XP = 3 esercizi per i 45 minuti: troppo poco. Preferenza: abbassare gli XP per esercizio o alzare la soglia giornaliera?
-- **Q2.** Il credito giornaliero deve scadere ogni sera o è accettabile accumularlo (es. fino a un massimo)?
+- **Q1.** *(Risolta nel modello, da tarare con i dati.)* Gli XP sono calibrati sul tempo: 1 XP ≈ 1 minuto di studio; 15 min → 45 min di gioco, poi 1:1. Resta da misurare il tempo reale per tipo di esercizio e classe per fissare gli XP di ciascuno.
+- **Q2.** Cosa succede sotto i 15 minuti di studio: nessun gioco, o gioco proporzionale (es. 10 min → 30 min)? E il credito giornaliero scade ogni sera o si può accumulare fino a un massimo?
 - **Q3.** Gli XP si **consumano** quando si riscatta un premio o si accumulano soltanto? (Il giocattolo a 1.000 XP «costa» XP o è solo una soglia?)
 - **Q4.** Il fine settimana vale diversamente (es. più minuti di gioco il sabato)?
 - **Q5.** Se il bambino non raggiunge la soglia, cosa fa l'app? Solo mostrare il saldo, o anche avvisare i genitori?
@@ -505,7 +512,7 @@ Da risolvere (con il proprietario del prodotto, Marco) prima o durante la Fase 0
 
 | Frase di Marco | Dove nel PRD |
 |---|---|
-| «15 XP per giocare 45 minuti» | §6.2 regola giornaliera, §13 MVP |
+| «15 min di studio → 45 min di gioco, poi 1 min per 1 min; XP da tarare» | §6.2 modello di conversione, §13 MVP |
 | «account famiglia: papà, mamma, ogni bambino» | §6.1, §7, US §5.1 |
 | «i genitori vedono tempo, cosa hanno studiato, dove sbagliano» | §6.3, §6.4 |
 | «i genitori settano regole e goals» | §6.2, US §5.3 |
