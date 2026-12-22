@@ -29,10 +29,10 @@ test("bossBadges: parse valida, merge unione idempotente", () => {
   assert.deepEqual(sanitizeProgress({ ...emptyProgress, bossBadges: ["5.3.1", "5.3.1"] }).bossBadges, ["5.3.1"]);
 });
 
-test("badge Boss derivati: 7 badge, earned solo per blocchi superati", () => {
+test("badge Boss derivati: 15 badge, earned solo per blocchi superati", () => {
   const badges = deriveBadges({ ...emptyProgress, bossBadges: ["5.2"] }, blocks);
   const boss = badges.filter((x) => x.id.startsWith("boss-"));
-  assert.equal(boss.length, 7);
+  assert.equal(boss.length, 15);
   assert.equal(boss.filter((x) => x.earned).length, 1);
   assert.equal(boss.find((x) => x.earned)?.blockCode, "5.2");
   for (const x of boss) for (const l of ["de", "it", "en"] as const) assert.ok(x.name[l] && x.how[l]);

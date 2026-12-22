@@ -4,6 +4,7 @@
 // in linguaggio semplice, cosa ripassare. Nessun dato extra raccolto.
 import Link from "next/link";
 import { blocks } from "@/lib/content";
+import { GRADES, blocksForGrade } from "@/lib/classes";
 import { blockStatus, weakestTags } from "@/lib/adaptive";
 import { errorNames, fill, ui } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
@@ -17,7 +18,7 @@ export default function ParentView() {
   const lastExam = p.schulaufgaben[0];
 
   let nextLabel: string | null = null;
-  for (const b of blocks) {
+  for (const b of blocksForGrade(p.currentGrade ?? 5)) {
     const lesson = b.lessons.find((l) => !p.lessonsDone.includes(l.id));
     if (lesson) { nextLabel = `${b.code} · ${lesson.title[lang]}`; break; }
     if (!p.labsDone.includes(b.code)) {
@@ -31,8 +32,8 @@ export default function ParentView() {
       <h2>{ui.parentTitle[lang]}</h2>
       <p className="lead">{ui.parentSub[lang]}</p>
       <p>
-        <b>★ {xp} XP</b> · {p.lessonsDone.length}/28 {ui.lessons[lang]} ·{" "}
-        {p.labsDone.length}/7 {ui.labsTitle[lang]} ·{" "}
+        <b>★ {xp} XP</b> · {p.lessonsDone.length}/{blocks.reduce((n, b) => n + b.lessons.length, 0)} {ui.lessons[lang]} ·{" "}
+        {p.labsDone.length}/{blocks.length} {ui.labsTitle[lang]} ·{" "}
         {fill(ui.solvedCount[lang], { n: p.solved })}
       </p>
       <LevelCard xp={xp} lang={lang} />
@@ -44,8 +45,11 @@ export default function ParentView() {
           : ui.parentExamNone[lang]}
       </p>
 
-      <div className="block-list">
-        {blocks.map((b) => {
+      {GRADES.map((g) => (
+        <div key={g.grade}>
+          <h3 style={{ marginTop: 22 }}>{g.label[lang]}</h3>
+          <div className="block-list">
+        {blocksForGrade(g.grade).map((b) => {
           const lessonsDone = b.lessons.filter((l) => p.lessonsDone.includes(l.id)).length;
           const labDone = p.labsDone.includes(b.code);
           const pct = Math.round(((lessonsDone + (labDone ? 1 : 0)) / (b.lessons.length + 1)) * 100);
@@ -71,7 +75,9 @@ export default function ParentView() {
             </div>
           );
         })}
-      </div>
+          </div>
+        </div>
+      ))}
 
       <div className="grid3">
         <div className="card">

@@ -11,13 +11,16 @@ export default function Header() {
     .slice(0, 18);
   const path = usePathname();
   const level = levelForXp(xp).current;
+  const k = `?klasse=${p.currentGrade ?? 5}`;
   const links = [
     { href: "/", label: ui.navHome[p.lang] },
-    { href: "/kurs", label: ui.navMap[p.lang] },
-    { href: "/labor", label: ui.navLab[p.lang] },
-    { href: "/uebungen", label: ui.navExercises[p.lang] },
-    { href: "/wiederholen", label: ui.navReview[p.lang] },
-    { href: "/schulaufgabe", label: ui.navExam[p.lang] },
+    { href: `/kurs${k}`, label: ui.navMap[p.lang] },
+    { href: `/labor${k}`, label: ui.navLab[p.lang] },
+    { href: `/uebungen${k}`, label: ui.navExercises[p.lang] },
+    { href: `/wiederholen${k}`, label: ui.navReview[p.lang] },
+    { href: `/schulaufgabe${k}`, label: ui.navExam[p.lang] },
+    { href: "/fach", label: { de: "Fächer", it: "Materie", en: "Subjects" }[p.lang] },
+    { href: "/familie", label: { de: "Familie", it: "Famiglia", en: "Family" }[p.lang] },
   ];
   return (
     <header className="header">
@@ -28,7 +31,7 @@ export default function Header() {
       <nav className="nav" aria-label="Hauptnavigation">
         {links.map((l) => (
           <Link key={l.href} href={l.href}
-            className={path === l.href || (l.href !== "/" && path.startsWith(l.href)) ? "active" : ""}>
+            className={path === l.href.split("?")[0] || (l.href !== "/" && path.startsWith(l.href.split("?")[0])) ? "active" : ""}>
             {l.label}
           </Link>
         ))}

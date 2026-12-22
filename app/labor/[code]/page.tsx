@@ -34,6 +34,15 @@ const Lab531 = dynamic(() => import("@/components/labs/Lab531"), { ssr: false, l
 const Lab532 = dynamic(() => import("@/components/labs/Lab532"), { ssr: false, loading: LabLoading });
 const Lab541 = dynamic(() => import("@/components/labs/Lab541"), { ssr: false, loading: LabLoading });
 const Lab542 = dynamic(() => import("@/components/labs/Lab542"), { ssr: false, loading: LabLoading });
+// fase 5: Klasse 6
+const Lab611 = dynamic(() => import("@/components/labs/Lab611"), { ssr: false, loading: LabLoading });
+const Lab612 = dynamic(() => import("@/components/labs/Lab612"), { ssr: false, loading: LabLoading });
+const Lab613 = dynamic(() => import("@/components/labs/Lab613"), { ssr: false, loading: LabLoading });
+const Lab614 = dynamic(() => import("@/components/labs/Lab614"), { ssr: false, loading: LabLoading });
+const Lab615 = dynamic(() => import("@/components/labs/Lab615"), { ssr: false, loading: LabLoading });
+const Lab621 = dynamic(() => import("@/components/labs/Lab621"), { ssr: false, loading: LabLoading });
+const Lab622 = dynamic(() => import("@/components/labs/Lab622"), { ssr: false, loading: LabLoading });
+const Lab63 = dynamic(() => import("@/components/labs/Lab63"), { ssr: false, loading: LabLoading });
 
 const LABS: Record<string, React.ComponentType<{ lang: "de" | "it" | "en"; onComplete: () => void }>> = {
   "5.1.1": Lab511,
@@ -43,6 +52,14 @@ const LABS: Record<string, React.ComponentType<{ lang: "de" | "it" | "en"; onCom
   "5.3.2": Lab532,
   "5.4.1": Lab541,
   "5.4.2": Lab542,
+  "6.1.1": Lab611,
+  "6.1.2": Lab612,
+  "6.1.3": Lab613,
+  "6.1.4": Lab614,
+  "6.1.5": Lab615,
+  "6.2.1": Lab621,
+  "6.2.2": Lab622,
+  "6.3": Lab63,
 };
 
 export default function LaborPage({ params }: { params: Promise<{ code: string }> }) {

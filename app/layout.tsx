@@ -7,12 +7,12 @@ import { ProgressProvider } from "@/lib/progress";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const DESCRIPTION =
-  "Interaktive Mathematik für die 5. Klasse Gymnasium in Bayern (LehrplanPLUS): kurze Lektionen, Labore zum Anfassen, Aufgaben mit Fehlerdiagnose. DE / IT / EN.";
+  "Interaktive Mathematik für die 5. und 6. Klasse Gymnasium in Bayern (LehrplanPLUS): kurze Lektionen, Labore zum Anfassen, Aufgaben mit Fehlerdiagnose. DE / IT / EN.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Mathe Teacher — Mathematik 5. Klasse Gymnasium Bayern",
+    default: "Mathe Teacher — Mathematik Klasse 5 + 6 Gymnasium Bayern",
     template: "%s · Mathe Teacher",
   },
   description: DESCRIPTION,

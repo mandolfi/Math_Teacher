@@ -433,6 +433,90 @@ function PowerVisual({ base, exp, expand }: Extract<VisualSpec, { kind: "power" 
   );
 }
 
+function FractionVisual({ num, den, shape = "bar", label }: Extract<VisualSpec, { kind: "fraction" }>) {
+  const wholes = Math.max(1, Math.ceil(Math.abs(num) / den));
+  const filled = Math.abs(num);
+  if (shape === "circle") {
+    const cx = 110, cy = 110, r = 92;
+    const slices = [];
+    for (let w = 0; w < wholes; w++) {
+      for (let i = 0; i < den; i++) {
+        const a0 = (i / den) * 2 * Math.PI - Math.PI / 2;
+        const a1 = ((i + 1) / den) * 2 * Math.PI - Math.PI / 2;
+        const x = cx + w * 230;
+        slices.push(
+          <path key={`${w}-${i}`}
+            d={`M ${x} ${cy} L ${x + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${x + r * Math.cos(a1)} ${cy + r * Math.sin(a1)} Z`}
+            fill={w * den + i < filled ? "#0e7c66" : "#fdf8ef"} stroke="#22304a" strokeWidth={2} />
+        );
+      }
+    }
+    return (
+      <div>
+        <svg viewBox={`0 0 ${220 * wholes} 220`} className="numberline" role="img" aria-label={`${num}/${den}`}>{slices}</svg>
+        <p className="visual-eq">{label ?? `${String(num).replace("-", "−")}/${den}`}</p>
+      </div>
+    );
+  }
+  return (
+    <div>
+      {Array.from({ length: wholes }, (_, w) => (
+        <div key={w} style={{ display: "flex", gap: 3, marginBottom: 6 }} role="img" aria-label={`${num}/${den}`}>
+          {Array.from({ length: den }, (_, i) => (
+            <span key={i} style={{
+              flex: 1, height: 44, borderRadius: 6, border: "2px solid #22304a",
+              background: w * den + i < filled ? "#0e7c66" : "#fdf8ef",
+            }} />
+          ))}
+        </div>
+      ))}
+      <p className="visual-eq">{label ?? `${String(num).replace("-", "−")}/${den}`}</p>
+    </div>
+  );
+}
+
+function PercentVisual({ value, label }: Extract<VisualSpec, { kind: "percent" }>) {
+  const pct = Math.min(100, Math.max(0, value));
+  return (
+    <div>
+      <div style={{ height: 40, border: "2.5px solid #22304a", borderRadius: 10, overflow: "hidden", background: "#fdf8ef" }}
+        role="img" aria-label={`${value} %`}>
+        <div style={{ width: `${pct}%`, height: "100%", background: "#0e7c66", transition: "width .3s" }} />
+      </div>
+      <p className="visual-eq">{label ?? `${formatDecimalDE(value)} % von 100 %`}</p>
+    </div>
+  );
+}
+
+function VolumeVisual({ a, b, c, filledLayers, unit = "cm" }: Extract<VisualSpec, { kind: "volume" }>) {
+  const layers = filledLayers ?? c;
+  return (
+    <div>
+      <div style={{ display: "grid", gap: 8, justifyItems: "center" }} role="img"
+        aria-label={`Quader ${a} mal ${b} mal ${c}`}>
+        {Array.from({ length: c }, (_, layer) => (
+          <div key={layer} style={{
+            display: "grid", gap: 3,
+            gridTemplateColumns: `repeat(${a}, 34px)`,
+            opacity: layer < layers ? 1 : 0.25,
+          }}>
+            {Array.from({ length: a * b }, (_, i) => (
+              <span key={i} style={{
+                width: 34, height: 34, borderRadius: 5, border: "2px solid #22304a",
+                background: layer < layers ? "#7fc8b5" : "#fdf8ef",
+              }} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="visual-eq">
+        {a} · {b} = {a * b} Würfel pro Schicht · {layers} von {c} Schichten
+        {layers === c ? ` = ${a * b * c} ${unit}³` : ""}
+      </p>
+    </div>
+  );
+}
+
 export default function Visual({ visual }: { visual: VisualSpec }) {
   switch (visual.kind) {
     case "place": return <PlaceVisual {...visual} />;
@@ -454,5 +538,8 @@ export default function Visual({ visual }: { visual: VisualSpec }) {
     case "ladder": return <LadderVisual {...visual} />;
     case "clock": return <ClockVisual {...visual} />;
     case "power": return <PowerVisual {...visual} />;
+    case "fraction": return <FractionVisual {...visual} />;
+    case "percent": return <PercentVisual {...visual} />;
+    case "volume": return <VolumeVisual {...visual} />;
   }
 }

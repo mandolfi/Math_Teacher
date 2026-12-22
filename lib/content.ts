@@ -9,6 +9,8 @@ import { block531 } from "./blocks/b531.ts";
 import { block532 } from "./blocks/b532.ts";
 import { block541 } from "./blocks/b541.ts";
 import { block542 } from "./blocks/b542.ts";
+import { blocksK6A } from "./blocks/k6a.ts";
+import { blocksK6B } from "./blocks/k6b.ts";
 
 export type { Visual, AnimStep, Lesson, Block } from "./types.ts";
 
@@ -346,9 +348,13 @@ const block511: Block = {
     ],
 };
 
-export const blocks: Block[] = [
+const klasse5: Block[] = [
   block511, block512, block52, block531, block532, block541, block542,
-];
+].map((b) => ({ ...b, grade: 5 }));
+
+/** Tutti i blocchi, in ordine di classe. Aggiungere una classe = dati. */
+export const blocks: Block[] = [...klasse5, ...blocksK6A, ...blocksK6B]
+  .map((b) => ({ ...b, subject: b.subject ?? "mathe" }));
 
 export const firstBlock = blocks[0];
 export function findLesson(id: string): { block: Block; lesson: Lesson; index: number } | null {

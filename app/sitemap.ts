@@ -10,6 +10,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/uebungen`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/schulaufgabe`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/wiederholen`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/fach`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/grundschule`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/familie`, changeFrequency: "monthly", priority: 0.7 },
+    ...["deutsch", "englisch", "geographie", "natur-technik"].flatMap((f) =>
+      [5, 6].map((g) => ({
+        url: `${SITE_URL}/fach/${f}?klasse=${g}`,
+        changeFrequency: "monthly" as const, priority: 0.8,
+      }))),
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.3 },
   ];
@@ -25,5 +33,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
   );
-  return [...main, ...labs, ...lessons];
+  const gradeVariants = ["/", "/kurs", "/labor", "/uebungen", "/schulaufgabe", "/wiederholen"]
+    .map((path) => ({
+      url: `${SITE_URL}${path}?klasse=6`,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    }));
+  return [...main, ...gradeVariants, ...labs, ...lessons];
 }

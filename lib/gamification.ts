@@ -31,6 +31,10 @@ export const LEVELS: LevelDef[] = [
   { level: 8, minXp: 950, icon: "🎯", name: t("Schulaufgaben-Profi", "Professionista delle Schulaufgaben", "Exam pro") },
   { level: 9, minXp: 1250, icon: "🚀", name: t("Mathe-Rakete", "Razzo della matematica", "Maths rocket") },
   { level: 10, minXp: 1600, icon: "👑", name: t("Zahlen-König", "Re dei numeri", "Number royalty") },
+  // fase 5: Klasse 6 alza il tetto strutturale, soglie esistenti invariate
+  { level: 11, minXp: 2100, icon: "🍕", name: t("Bruch-Bändiger", "Domatore di frazioni", "Fraction tamer") },
+  { level: 12, minXp: 2750, icon: "💯", name: t("Prozent-Profi", "Professionista delle percentuali", "Percent pro") },
+  { level: 13, minXp: 3500, icon: "🏆", name: t("Mathe-Champion", "Campione di matematica", "Maths champion") },
 ];
 
 export interface LevelInfo {

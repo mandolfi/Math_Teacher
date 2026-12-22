@@ -154,6 +154,31 @@ export default function Manipulative({ manip, lang, xp, onReached }: {
         )}
         {manip.kind === "angle" && <AngleVisual deg={values[0]} reached={reached} />}
         {manip.kind === "product" && <TileVisual a={values[0]} b={values[1]} reached={reached} />}
+        {manip.kind === "fraction" && values[1] >= 1 && values[1] <= 24 && (
+          <div aria-hidden="true">
+            <div style={{ display: "flex", gap: 3 }}>
+              {Array.from({ length: Math.round(values[1]) }, (_, i) => (
+                <span key={i} style={{
+                  flex: 1, height: 46, borderRadius: 6, border: "2px solid #22304a",
+                  background: i < Math.round(values[0]) ? (reached ? "#0e7c66" : "#7fc8b5") : "#fdf8ef",
+                }} />
+              ))}
+            </div>
+            <p style={{ textAlign: "center", fontWeight: 800, fontSize: 22, margin: "8px 0 0" }}>
+              {Math.round(values[0])}/{Math.round(values[1])}
+            </p>
+          </div>
+        )}
+        {manip.kind === "percent" && (
+          <div aria-hidden="true">
+            <div style={{ height: 40, border: "2.5px solid #22304a", borderRadius: 10, overflow: "hidden", background: "#fdf8ef" }}>
+              <div style={{ width: `${Math.min(100, Math.max(0, values[0]))}%`, height: "100%", background: reached ? "#0e7c66" : "#e8a13a", transition: "width .2s" }} />
+            </div>
+            <p style={{ textAlign: "center", fontWeight: 800, fontSize: 22, margin: "8px 0 0" }}>
+              {formatNum(values[0], lang)} %
+            </p>
+          </div>
+        )}
         {manip.kind === "coord" && (
           <CoordVisual manip={manip} x={values[0]} y={values[1]} reached={reached} />
         )}

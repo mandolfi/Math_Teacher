@@ -1,6 +1,8 @@
 // Testi landing (fase 4) — locali perché lib/i18n.ts è di un altro filone.
-// Solo affermazioni verificabili sul prodotto attuale: 28 lezioni,
-// 7 laboratori, 60 definizioni di esercizio (lib/gen/index.ts ALL_DEFS),
+// Solo affermazioni verificabili (fase 5 completa): Mathe 60 lezioni +
+// 15 laboratori + 117 tipi generati; Deutsch/Englisch/Geographie/NuT
+// Klasse 5+6: 96 lezioni, 384 esercizi banca; Grundschule Klasse 1;
+// piattaforma famiglia con XP/premi.
 // account gratuito con export/cancellazione, nessuna pubblicità/chat.
 import type { L } from "./i18n.ts";
 
@@ -8,9 +10,9 @@ const t = (de: string, it: string, en: string): L => ({ de, it, en });
 
 export const landing = {
   stats: [
-    { n: "28", label: t("Lektionen in 7 Lernbereichen", "lezioni in 7 Lernbereiche", "lessons in 7 Lernbereiche") },
-    { n: "7", label: t("Labor-Challenges zum Anfassen", "laboratori-challenge da toccare", "hands-on lab challenges") },
-    { n: "60", label: t("Aufgabentypen mit neuen Zahlen", "tipi di esercizio con numeri sempre nuovi", "exercise types with fresh numbers") },
+    { n: "156", label: t("Lektionen in 5 Fächern, Klasse 5 + 6", "lezioni in 5 materie, Klasse 5 + 6", "lessons in 5 subjects, grades 5 + 6") },
+    { n: "15", label: t("Mathe-Labore zum Anfassen", "laboratori di matematica da toccare", "hands-on maths labs") },
+    { n: "117", label: t("Mathe-Aufgabentypen mit neuen Zahlen", "tipi di esercizi di matematica con numeri nuovi", "maths exercise types with fresh numbers") },
     { n: "3", label: t("Sprachen: Deutsch, Italiano, English", "lingue: Deutsch, Italiano, English", "languages: Deutsch, Italiano, English") },
   ],
   benefitsTitle: t(
@@ -81,9 +83,9 @@ export const landing = {
     "See where your child stands — without sitting next to them",
   ),
   parentsLead: t(
-    "Mathe Teacher ist für die 5. Klasse Gymnasium in Bayern gebaut (LehrplanPLUS, alle 7 Lernbereiche). Kinder lernen allein in kurzen Einheiten; du behältst den Überblick.",
-    "Mathe Teacher è pensato per la 5ª classe del Gymnasium in Baviera (LehrplanPLUS, tutti e 7 i Lernbereiche). I bambini imparano da soli in sessioni brevi; tu mantieni la visione d'insieme.",
-    "Mathe Teacher is built for Year 5 Gymnasium in Bavaria (LehrplanPLUS, all 7 Lernbereiche). Children learn on their own in short sessions; you keep the overview.",
+    "Mathe Teacher ist für die 5. und 6. Klasse Gymnasium in Bayern gebaut (LehrplanPLUS, alle 15 Lernbereiche). Kinder lernen allein in kurzen Einheiten; du behältst den Überblick.",
+    "Mathe Teacher è pensato per la 5ª e 6ª classe del Gymnasium in Baviera (LehrplanPLUS, tutti e 15 i Lernbereiche). I bambini imparano da soli in sessioni brevi; tu mantieni la visione d'insieme.",
+    "Mathe Teacher is built for Years 5 and 6 Gymnasium in Bavaria (LehrplanPLUS, all 15 Lernbereiche). Children learn on their own in short sessions; you keep the overview.",
   ),
   parentsPoints: [
     {
@@ -124,9 +126,9 @@ export const landing = {
     {
       q: t("Für wen ist Mathe Teacher gedacht?", "Per chi è pensato Mathe Teacher?", "Who is Mathe Teacher for?"),
       a: t(
-        "Für Kinder in der 5. Klasse Gymnasium in Bayern. Inhalt und Reihenfolge folgen dem LehrplanPLUS: von den ganzen Zahlen über Geometrie bis zu Größen und Flächeninhalt.",
-        "Per bambini della 5ª classe del Gymnasium in Baviera. Contenuti e ordine seguono il LehrplanPLUS: dai numeri interi alla geometria fino a grandezze e aree.",
-        "For children in Year 5 Gymnasium in Bavaria. Content and order follow the LehrplanPLUS: from integers through geometry to quantities and area.",
+        "Für Kinder in der 5. und 6. Klasse Gymnasium in Bayern. Inhalt und Reihenfolge folgen dem LehrplanPLUS: von ganzen Zahlen und Geometrie über Brüche und Dezimalzahlen bis zu Volumen und Prozentrechnung.",
+        "Per bambini della 5ª e 6ª classe del Gymnasium in Baviera. Contenuti e ordine seguono il LehrplanPLUS: dai numeri interi e la geometria alle frazioni, ai decimali, ai volumi e alle percentuali.",
+        "For children in Years 5 and 6 Gymnasium in Bavaria. Content and order follow the LehrplanPLUS: from integers and geometry through fractions and decimals to volume and percentages.",
       ),
     },
     {

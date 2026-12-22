@@ -1,11 +1,43 @@
 # Mathe Teacher (nome provvisorio)
 
-Matematica interattiva per la **5ª classe del Gymnasium bavarese** (LehrplanPLUS G9).
-Lezioni brevi con animazioni a passi e numeri veri, laboratori-challenge manipolabili,
-esercizi generati con diagnosi dell'errore specifico. Lingue: **DE** (default), IT, EN —
-i termini scolastici restano in tedesco.
+Piattaforma di apprendimento familiare: **Matematica, Deutsch, Englisch,
+Geographie, Natur und Technik** per **Klasse 5 e 6 Gymnasium Bayern**
+(LehrplanPLUS, contenuti originali) + **Grundschule Klasse 1**
+(Deutsch/Mathe/HSU, quasi senza testo, TTS tedesco, lettere tracciate col dito).
+I bambini guadagnano XP studiando; i genitori fissano regole e premi
+(15 XP = 45 min Switch, 100 XP = tempo extra, 1000 XP = giocattolo),
+approvano i riscatti e vedono dashboard con tempo di studio, XP,
+argomenti deboli. Lingue DE (default), IT, EN.
 
-Live: https://mathe-teacher.vercel.app
+Live (fase 4): https://mathe-teacher.vercel.app — la fase 5 è su branch
+dedicato, in attesa di deploy unico approvato.
+
+## Stato: Fase 5 (Klasse 6 + famiglia + materie + Grundschule)
+
+- **Matematica Klasse 5+6**: 15 Lernbereiche, **60 lezioni interattive**,
+  **15 laboratori-challenge**, **117 tipi di esercizio generati**
+  (Boss/Sachaufgaben per blocco, aritmetica razionale esatta Klasse 6),
+  Schulaufgabe per blocco/mista, ripasso adattivo, selettore classe
+  `?klasse=5|6`
+- **Materie Klasse 5+6**: Deutsch, Englisch, Geographie, Natur und Technik —
+  8 corsi, 32 blocchi, **96 lezioni**, **384 esercizi** banca verificata
+  (choice/input/order/match con diagnosi), challenge manipolabile per materia
+  (Satzbau-Werkstatt, Word-Builder, mappa SVG, esperimento virtuale)
+- **Grundschule Klasse 1**: Buchstaben match, tracciamento lettere su canvas
+  con riconoscimento tollerante, contare/addizioni entro 10, forme/colori,
+  HSU stagioni/corpo/Ampel; stelle, niente Boss/timer; XP integrati
+- **Piattaforma famiglia**: registro eventi XP con timestamp/materia/classe/
+  fonte, saldo spendibile separato da XP totali, tempo di studio (heartbeat),
+  anti-farming (rendimenti decrescenti ripetizioni), regole genitori
+  giornaliere/settimanali/goal/paghetta, richiesta+approvazione riscatti,
+  dashboard genitori/bambino, profili bambino con PIN, codice invito secondo
+  genitore, API `/api/family` con tabelle Neon (503 senza env; UI locale
+  localStorage con export/import finché il sync famiglia non è attivo)
+- **Missioni quotidiane** deterministiche per giorno/classe sugli argomenti
+  deboli + ripetizione spaziata; migrazione progressi senza perdita
+  (XP storici = evento di apertura nel registro)
+
+Dettaglio fasi 1-4 qui sotto.
 
 ## Stato: Fase 4 (lezioni interattive, esercizi-gioco, badge)
 

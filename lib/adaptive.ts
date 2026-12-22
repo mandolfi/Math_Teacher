@@ -15,14 +15,27 @@ export function weakestTags(p: Progress, limit = 5): { tag: ErrorTag; count: num
     .map(([tag, count]) => ({ tag: tag as ErrorTag, count: count ?? 0 }));
 }
 
+/** Tag deboli filtrati per classe (i tipi che li allenano sono di quella classe). */
+export function weakestTagsForGrade(p: Progress, grade: number, limit = 5) {
+  return weakestTags(p, 50)
+    .filter(({ tag }) =>
+      (TAG_TO_TYPES[tag] ?? []).some((type) => {
+        const def = findDef(type);
+        return def && parseInt(def.block, 10) === grade;
+      }),
+    )
+    .slice(0, limit);
+}
+
 /** Definizioni esercizio che allenano i tag più deboli (deduplicate). */
-export function reviewDefs(p: Progress, maxDefs = 6): ExerciseDef[] {
+export function reviewDefs(p: Progress, maxDefs = 6, grade?: number): ExerciseDef[] {
   const out: ExerciseDef[] = [];
   const seen = new Set<string>();
   for (const { tag } of weakestTags(p, 8)) {
     for (const type of TAG_TO_TYPES[tag] ?? []) {
       const def = findDef(type);
-      if (def && !seen.has(def.type)) {
+      if (def && !seen.has(def.type)
+        && (grade === undefined || parseInt(def.block, 10) === grade)) {
         seen.add(def.type);
         out.push(def);
         if (out.length >= maxDefs) return out;

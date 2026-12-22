@@ -11,6 +11,8 @@
 // errori inquinata: recordExercise NON viene usato per i checkpoint.
 import type { L, Lang } from "./i18n.ts";
 import { t } from "./types.ts";
+import { interactionsK6A } from "./lesson-interactions-k6a.ts";
+import { interactionsK6B } from "./lesson-interactions-k6b.ts";
 
 /** Opzione puramente numerica/simbolica: identica nelle 3 lingue. */
 const o = (s: string): L => t(s, s, s);
@@ -35,7 +37,10 @@ export type ManipKind =
   | "abs" // |v − offset| (Betrag / Abstand)
   | "digitsum" // Quersumme di v
   | "power" // base ^ v
-  | "coord"; // punto (x|y), obiettivo (target|target2)
+  | "coord" // punto (x|y), obiettivo (target|target2)
+  | "fraction" // a/b (Zähler/Nenner), risultato decimale esatto a/b
+  | "percent" // a % di b
+  | "quotient"; // a : b
 
 export interface ManipControl {
   label: L;
@@ -110,6 +115,9 @@ export function evaluateManip(
       break;
     case "power": result = (manip.base ?? 2) ** a; break;
     case "coord": result = a; break;
+    case "fraction": result = b === 0 ? NaN : a / b; break;
+    case "percent": result = (a / 100) * b; break;
+    case "quotient": result = b === 0 ? NaN : a / b; break;
   }
   let reached: boolean;
   if (manip.kind === "coord") {
@@ -117,7 +125,7 @@ export function evaluateManip(
   } else if (manip.multipleOf) {
     reached = result % manip.multipleOf === 0 && a !== manip.controls[0].initial;
   } else {
-    reached = Math.abs(result - manip.target) < 1e-9;
+    reached = Number.isFinite(result) && Math.abs(result - manip.target) < 1e-9;
   }
   return { result, reached };
 }
@@ -1763,4 +1771,7 @@ export const lessonInteractions: Record<string, LessonInteraction> = {
       "In the lab 'Tile the room', area becomes surface. Goal: lay out the net of a Quader without a mistake.",
     ),
   },
+  // fase 5: Klasse 6
+  ...interactionsK6A,
+  ...interactionsK6B,
 };

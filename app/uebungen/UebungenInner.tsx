@@ -1,14 +1,15 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { seededRng } from "@/lib/math";
-import { ALL_DEFS, bossDefsForBlock, defsForBlock } from "@/lib/gen/index";
+import { ALL_DEFS, bossDefsForBlock, defsForBlock, defsForGrade } from "@/lib/gen/index";
 import { generateAtLevel, type ExerciseLevel, type GenExercise } from "@/lib/exercise-types";
 import {
   applyGameResult, createGameState,
   missionProgress, multiplierForCombo, recordBossBadge,
   startMission, timerSecondsForLevel, type GameState,
 } from "@/lib/game";
-import { blocks } from "@/lib/content";
+import { blocksForGrade, gradeOfBlock, parseGradeParam } from "@/lib/classes";
+import ClassSelector from "@/components/ClassSelector";
 import { errorNames, fill, ui, type L } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import ExerciseCard, { type ExerciseResult } from "@/components/ExerciseCard";
@@ -63,21 +64,28 @@ const txt = {
     en: "Boss badge unlocked for block {b}!",
   } as L,
   bossBadges: {
-    de: "Boss-Blöcke geschafft: {n} von 7",
-    it: "Blocchi Boss completati: {n} su 7",
-    en: "Boss blocks cleared: {n} of 7",
+    de: "Boss-Blöcke geschafft: {n} von {total}",
+    it: "Blocchi Boss completati: {n} su {total}",
+    en: "Boss blocks cleared: {n} of {total}",
   } as L,
 };
 
-export default function UebungenInner({ initialBlock }: { initialBlock: string }) {
-  const { p, recordExercise, recordBossBadge } = useProgress();
+export default function UebungenInner({ initialBlock, initialGrade }: {
+  initialBlock: string; initialGrade?: number;
+}) {
+  const { p, recordExercise, recordBossBadge, setGrade } = useProgress();
   const lang = p.lang;
+  const grade = initialBlock !== "all"
+    ? gradeOfBlock(initialBlock)
+    : parseGradeParam(initialGrade ? String(initialGrade) : null, p.currentGrade);
+  const blocks = blocksForGrade(grade);
+  const gradeDefs = defsForGrade(grade);
   const startBlock = blocks.some((b) => b.code === initialBlock) ? initialBlock : "all";
   const [blockFilter, setBlockFilter] = useState<string>(startBlock);
   const [level, setLevel] = useState<ExerciseLevel>(1);
   const [typeFilter, setTypeFilter] = useState<string>("mixed");
   const [ex, setEx] = useState<GenExercise>(() =>
-    ALL_DEFS[2].generate(1, seededRng(20261220))
+    (defsForGrade(grade)[2] ?? ALL_DEFS[2]).generate(1, seededRng(20261220))
   );
   const [exKey, setExKey] = useState(0);
   const [game, setGame] = useState<GameState>(() => createGameState(startBlock, 8));
@@ -89,18 +97,18 @@ export default function UebungenInner({ initialBlock }: { initialBlock: string }
   const answeredRef = useRef(false);
 
   const defs = useMemo(() => {
-    const base = blockFilter === "all" ? ALL_DEFS : defsForBlock(blockFilter);
+    const base = blockFilter === "all" ? gradeDefs : defsForBlock(blockFilter);
     return level === 4 ? base.filter((d) => d.boss) : base;
   }, [blockFilter, level]);
 
   const newExercise = useCallback(
     (lvl: ExerciseLevel, block: string, type: string) => {
       const pool = type !== "mixed"
-        ? ALL_DEFS.filter((d) => d.type === type)
+        ? gradeDefs.filter((d) => d.type === type)
         : lvl === 4
-          ? bossDefsForBlock(block)
-          : (block === "all" ? ALL_DEFS : defsForBlock(block)).filter((d) => !d.boss);
-      const def = pool[Math.floor(Math.random() * pool.length)] ?? ALL_DEFS[0];
+          ? bossDefsForBlock(block).filter((d) => parseInt(d.block, 10) === grade)
+          : (block === "all" ? gradeDefs : defsForBlock(block)).filter((d) => !d.boss);
+      const def = pool[Math.floor(Math.random() * pool.length)] ?? gradeDefs[0];
       setEx(generateAtLevel(def, lvl, Math.random));
       setExKey((k) => k + 1);
       answeredRef.current = false;
@@ -119,7 +127,7 @@ export default function UebungenInner({ initialBlock }: { initialBlock: string }
   const handleResult = (r: ExerciseResult) => {
     if (answeredRef.current) return;
     answeredRef.current = true;
-    recordExercise(r.solved, r.firstTry, r.tag);
+    recordExercise(r.solved, r.firstTry, r.tag, { block: r.block ?? ex.block, type: r.type, level: r.level });
     const outcome = applyGameResult(game, {
       solved: r.solved,
       firstTry: r.firstTry,
@@ -172,6 +180,8 @@ export default function UebungenInner({ initialBlock }: { initialBlock: string }
         }[lang]}
       </p>
 
+      <ClassSelector grade={grade} lang={lang} basePath="/uebungen" onSelect={setGrade} />
+
       <div className={gameStyles.hud} aria-live="polite">
         <span className={gameStyles.hudItem}>
           🔥 {txt.combo[lang]} ×{game.combo}
@@ -184,7 +194,7 @@ export default function UebungenInner({ initialBlock }: { initialBlock: string }
           </span>
         )}
         <span className={gameStyles.hudItem}>
-          {fill(txt.bossBadges[lang], { n: bossDoneCount })}
+          {fill(txt.bossBadges[lang], { n: bossDoneCount, total: 15 })}
         </span>
       </div>
 

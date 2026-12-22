@@ -1,8 +1,8 @@
 {
   "name": "mathe-teacher",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
-  "description": "Mathe Teacher \u2014 interaktive Mathematik f\u00fcr die 5. Klasse Gymnasium Bayern (LehrplanPLUS), DE/IT/EN",
+  "description": "Mathe Teacher — interaktive Mathematik für die 5. und 6. Klasse Gymnasium Bayern (LehrplanPLUS), DE/IT/EN",
   "engines": {
     "node": ">=20.9"
   },

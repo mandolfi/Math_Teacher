@@ -25,6 +25,9 @@ export default auth.middleware({
     "/forgot-password",
     "/reset-password",
     "/konto",
+    "/fach",
+    "/familie",
+    "/grundschule",
     "/privacy",
     "/terms",
     // Own API routes enforce the session themselves; the middleware
@@ -32,6 +35,10 @@ export default auth.middleware({
     "/api/auth-config",
     "/api/progress",
     "/api/account",
+    "/api/family",
+    "/sitemap.xml",
+    "/robots.txt",
+    "/manifest.webmanifest",
   ],
 });
 

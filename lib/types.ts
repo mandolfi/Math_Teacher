@@ -28,7 +28,11 @@ export type Visual =
   | { kind: "cuboid"; a: number; b: number; c: number; mode: "solid" | "net"; highlightFace?: number }
   | { kind: "ladder"; steps: { label: string; factor?: string }[]; highlight?: number }
   | { kind: "clock"; minutes: number; label?: string }
-  | { kind: "power"; base: number; exp: number; expand?: boolean };
+  | { kind: "power"; base: number; exp: number; expand?: boolean }
+  // fase 5 — Klasse 6
+  | { kind: "fraction"; num: number; den: number; shape?: "bar" | "circle"; label?: string }
+  | { kind: "percent"; value: number; label?: string }
+  | { kind: "volume"; a: number; b: number; c: number; filledLayers?: number; unit?: string };
 
 export interface AnimStep { caption: L; visual: Visual }
 export interface Lesson {
@@ -46,6 +50,10 @@ export interface Lesson {
 }
 export interface Block {
   code: string;
+  /** Jahrgangsstufe (5, 6, ...); futuro binario Grundschule: track separato */
+  grade?: number;
+  /** materia (fase 5): default "mathe" se assente */
+  subject?: string;
   nameDe: string;
   hours: number;
   short: L;

@@ -43,9 +43,9 @@ function controlValues(manip: Manip, i: number): number[] {
   return values;
 }
 
-test("copertura: 28 lezioni, ognuna con missione/predict/checkpoint/manipolazione/prova-tu", () => {
-  assert.equal(lessons.length, 28);
-  assert.equal(Object.keys(lessonInteractions).length, 28);
+test("copertura: 60 lezioni, ognuna con missione/predict/checkpoint/manipolazione/prova-tu", () => {
+  assert.equal(lessons.length, 60);
+  assert.equal(Object.keys(lessonInteractions).length, 60);
   let withManip = 0;
   for (const b of blocks) {
     const complete = b.lessons.filter((l) => lessonInteractions[l.id]?.manip).length;
@@ -61,7 +61,7 @@ test("copertura: 28 lezioni, ognuna con missione/predict/checkpoint/manipolazion
     }
   }
   assert.ok(withManip >= 14, `manipolazioni: ${withManip} (minimo 14)`);
-  assert.equal(withManip, 28, "manipolazione sensata su tutte le 28 lezioni");
+  assert.equal(withManip, 60, "manipolazione sensata su tutte le 60 lezioni");
   // Nessuna chiave orfana nell'overlay.
   const ids = new Set(lessons.map(({ lesson }) => lesson.id));
   for (const key of Object.keys(lessonInteractions)) assert.ok(ids.has(key), `chiave orfana ${key}`);

@@ -172,17 +172,18 @@ export default function ExerciseCard({
           </div>
           <div className={gameStyles.keyboard} role="group" aria-label={keyTxt.keyboard[lang]}>
             {(["7", "8", "9", "backspace", "4", "5", "6", "clear",
-              "1", "2", "3", "minus", "comma", "0"] as MathKey[]).map((key) => (
+              "1", "2", "3", "minus", "comma", "0", "slash"] as MathKey[]).map((key) => (
               <button key={key} type="button" className={gameStyles.key} disabled={done}
                 aria-label={
                   key === "backspace" ? keyTxt.backspace[lang]
                   : key === "clear" ? keyTxt.clear[lang]
                   : key === "minus" ? keyTxt.minus[lang]
                   : key === "comma" ? keyTxt.comma[lang]
+                  : key === "slash" ? "Bruchstrich /"
                   : `${keyTxt.digit[lang]} ${key}`
                 }
                 onClick={() => pressKey(key)}>
-                {key === "backspace" ? "⌫" : key === "clear" ? "C" : key === "minus" ? "−" : key === "comma" ? "," : key}
+                {key === "backspace" ? "⌫" : key === "clear" ? "C" : key === "minus" ? "−" : key === "comma" ? "," : key === "slash" ? "/" : key}
               </button>
             ))}
             <button type="button"

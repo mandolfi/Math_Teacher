@@ -41,6 +41,24 @@ export type ErrorTag =
   | "area-perimeter" // 5.4.2: Umfang vs Flächeninhalt
   | "area-unit-factor" // 5.4.2: 1 m² = 100 cm² (fattore lineare)
   | "cuboid-double-count" // 5.4.2: facce contate due volte / dimenticate
+  // fase 5 — Klasse 6
+  | "fraction-part-whole" // 6.1.1: Zähler/Nenner scambiati, Anteil vs Ganzes
+  | "fraction-expand-only-one" // 6.1.1: Erweitern/Kürzen solo Zähler o solo Nenner
+  | "fraction-compare-denominator" // 6.1.1: denominatore più grande = frazione più grande
+  | "decimal-place-shift" // 6.1.2: virgola/posizione decimale sbagliata
+  | "fraction-add-denominators" // 6.1.3: addizionare anche i denominatori
+  | "fraction-common-denominator" // 6.1.3: denominatore comune sbagliato
+  | "fraction-multiply-cross" // 6.1.4: moltiplicare incrociato invece che dritto
+  | "fraction-divide-no-reciprocal" // 6.1.4: dividere senza Kehrwert
+  | "rational-sign" // 6.1.3-6.1.5: segno con razionali negativi
+  | "term-precedence-rational" // 6.1.5: Punkt vor Strich con frazioni
+  | "area-formula-half" // 6.2.1: /2 dimenticato (Dreieck/Trapez) o in più (Parallelogramm)
+  | "area-height-slant" // 6.2.1: lato obliquo invece dell'altezza
+  | "volume-unit-factor" // 6.2.2: fattore 10/100 invece di 1000
+  | "volume-surface-mix" // 6.2.2: Volumen vs Oberfläche
+  | "percent-base-confused" // 6.3: Grundwert/Prozentwert confusi
+  | "percent-rate-value" // 6.3: Prozentsatz invece del Prozentwert
+  | "diagram-scale-misread" // 6.3: scala del diagramma letta male/manipolata
   | "generic";
 
 export interface Exercise {
@@ -360,6 +378,18 @@ export function formatDecimalDE(n: number, maxFrac = 3): string {
  * lettere, segno in mezzo). Il punto è solo separatore delle migliaia.
  */
 export function parseGermanNumber(input: string): number {
+  // Fase 5: frazioni "3/4", "-5/6" e gemischte Zahlen "1 1/2" (esatte a/b).
+  const frac = input.trim().replace(/−/g, "-")
+    .match(/^([+-]?\d+)\s+(\d+)\/(\d+)$|^([+-]?\d+)\/(\d+)$/);
+  if (frac) {
+    if (frac[1] !== undefined) {
+      const whole = Number(frac[1]), n = Number(frac[2]), d = Number(frac[3]);
+      if (d === 0) return NaN;
+      return whole + (whole < 0 ? -n / d : n / d);
+    }
+    const n = Number(frac[4]), d = Number(frac[5]);
+    return d === 0 ? NaN : n / d;
+  }
   const cleaned = input.trim().replace(/\s/g, "").replace(/−/g, "-");
   if (!/^[+-]?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(cleaned)
     && !/^[+-]?,\d+$/.test(cleaned)) return NaN;
@@ -367,7 +397,7 @@ export function parseGermanNumber(input: string): number {
 }
 
 export type MathKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
-  | "minus" | "comma" | "backspace" | "clear";
+  | "minus" | "comma" | "slash" | "backspace" | "clear";
 
 /**
  * Tastiera matematica (fase 4, pura): applica un tasto al testo corrente.
@@ -380,6 +410,10 @@ export function applyMathKey(input: string, key: MathKey): string {
   if (key === "minus") {
     if (input.startsWith("-") || input.startsWith("−")) return input.slice(1);
     return "-" + input;
+  }
+  if (key === "slash") {
+    if (input.includes("/") || input.includes(",") || input === "" || input === "-") return input;
+    return input + "/";
   }
   if (key === "comma") {
     if (input.includes(",")) return input;

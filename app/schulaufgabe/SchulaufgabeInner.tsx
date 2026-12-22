@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { blocks } from "@/lib/content";
-import { ALL_DEFS, defsForBlock } from "@/lib/gen/index";
+import { blocksForGrade, gradeOfBlock, parseGradeParam } from "@/lib/classes";
+import ClassSelector from "@/components/ClassSelector";
+import { defsForBlock, defsForGrade } from "@/lib/gen/index";
 import type { GenExercise } from "@/lib/exercise-types";
-import { makeSachPair, pickCalcDefs } from "@/lib/schulaufgabe";
+import { makeSachPair, makeSachPairK6, pickCalcDefs } from "@/lib/schulaufgabe";
 import { errorNames, fill, ui, type L } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { ErrorTag } from "@/lib/math";
@@ -17,6 +18,8 @@ interface ExamTask {
   ex?: GenExercise;
   targetAngle?: number;
   targetPoint?: [number, number];
+  /** Klasse 6: costruzione = barra percentuale da impostare */
+  targetPercent?: number;
 }
 
 const txt = {
@@ -36,17 +39,25 @@ const txt = {
   correctAnswer: { de: "Richtig wäre gewesen:", it: "La risposta giusta era:", en: "The correct answer was:" } as L,
   youGot: { de: "Du hast {a} von {b} Punkten.", it: "Hai ottenuto {a} punti su {b}.", en: "You scored {a} of {b} points." } as L,
   again: { de: "Neue Schulaufgabe", it: "Nuova Schulaufgabe", en: "New Schulaufgabe" } as L,
+  constructPercent: {
+    de: "Konstruktion: Stelle {n} % auf dem Prozentbalken ein (Toleranz ±2 %).",
+    it: "Costruzione: imposta il {n} % sulla barra percentuale (tolleranza ±2 %).",
+    en: "Construction: set {n} % on the percent bar (tolerance ±2 %).",
+  } as L,
+  yourPercent: { de: "Dein Prozentwert", it: "La tua percentuale", en: "Your percent" } as L,
 };
 
-function buildExam(blockCode: string): ExamTask[] {
-  const pool = blockCode === "mixed" ? ALL_DEFS : defsForBlock(blockCode);
+function buildExam(blockCode: string, grade: number): ExamTask[] {
+  const pool = blockCode === "mixed" ? defsForGrade(grade) : defsForBlock(blockCode);
   // fase 4: niente Boss, almeno una vera Sachaufgabe tra i calc (pickCalcDefs)
   const tasks: ExamTask[] = pickCalcDefs(pool, Math.random, 5).map((def, i) => ({
     kind: "calc" as const, points: 2,
     ex: def.generate(i < 3 ? 2 : 3, Math.random),
   }));
-  // costruzione
-  if (Math.random() < 0.5) {
+  // costruzione: Klasse 6 = Prozentbalken, Klasse 5 = Winkel/Koordinaten
+  if (grade === 6) {
+    tasks.push({ kind: "construction", points: 4, targetPercent: [15, 25, 40, 60, 75, 80][Math.floor(Math.random() * 6)] });
+  } else if (Math.random() < 0.5) {
     tasks.push({ kind: "construction", points: 4, targetAngle: [40, 55, 70, 110, 125, 140][Math.floor(Math.random() * 6)] });
   } else {
     tasks.push({
@@ -54,15 +65,23 @@ function buildExam(blockCode: string): ExamTask[] {
       targetPoint: [1 + Math.floor(Math.random() * 5), 1 + Math.floor(Math.random() * 5)],
     });
   }
-  const pair = makeSachPair(blockCode === "mixed" ? "mixed" : blockCode, Math.random);
+  const pair = grade === 6
+    ? makeSachPairK6(blockCode === "mixed" ? "mixed" : blockCode, Math.random)
+    : makeSachPair(blockCode === "mixed" ? "mixed" : blockCode, Math.random);
   tasks.push({ kind: "reasoning", points: 2, ex: pair.reasoning });
   tasks.push({ kind: "sach", points: 4, ex: pair.numeric });
   return tasks;
 }
 
-export default function SchulaufgabeInner({ initialBlock }: { initialBlock: string }) {
-  const { p, recordSchulaufgabe, recordErrors } = useProgress();
+export default function SchulaufgabeInner({ initialBlock, initialGrade }: {
+  initialBlock: string; initialGrade?: number;
+}) {
+  const { p, recordSchulaufgabe, recordErrors, setGrade } = useProgress();
   const lang = p.lang;
+  const grade = initialBlock !== "mixed"
+    ? gradeOfBlock(initialBlock)
+    : parseGradeParam(initialGrade ? String(initialGrade) : null, p.currentGrade);
+  const blocks = blocksForGrade(grade);
   const [blockCode, setBlockCode] = useState(
     blocks.some((b) => b.code === initialBlock) ? initialBlock : "mixed"
   );
@@ -88,7 +107,7 @@ export default function SchulaufgabeInner({ initialBlock }: { initialBlock: stri
   }, [tasks, finished, withTimer, secondsLeft]);
 
   const start = () => {
-    setTasks(buildExam(blockCode));
+    setTasks(buildExam(blockCode, grade));
     setIdx(0);
     setResults([]);
     setFinished(false);
@@ -134,7 +153,10 @@ export default function SchulaufgabeInner({ initialBlock }: { initialBlock: stri
     const task = tasks![idx];
     let ok = false;
     let tag: ErrorTag = "angle-scale";
-    if (task.targetAngle !== undefined) {
+    if (task.targetPercent !== undefined) {
+      ok = Math.abs(angle - task.targetPercent) <= 2;
+      tag = "percent-rate-value";
+    } else if (task.targetAngle !== undefined) {
       ok = Math.abs(angle - task.targetAngle) <= 3;
       tag = "angle-scale";
     } else if (task.targetPoint) {
@@ -158,6 +180,7 @@ export default function SchulaufgabeInner({ initialBlock }: { initialBlock: stri
 
       {!tasks && (
         <>
+          <ClassSelector grade={grade} lang={lang} basePath="/schulaufgabe" onSelect={setGrade} />
           <div className="level-switch" role="group" aria-label={ui.blockWord[lang]}>
             <button className={blockCode === "mixed" ? "active" : ""} onClick={() => setBlockCode("mixed")}>
               {ui.examMixed[lang]}
@@ -212,11 +235,27 @@ export default function SchulaufgabeInner({ initialBlock }: { initialBlock: stri
           {task.kind === "construction" ? (
             <div>
               <p className="exercise-q">
-                {task.targetAngle !== undefined
-                  ? fill(txt.constructAngle[lang], { n: task.targetAngle })
-                  : fill(txt.constructPoint[lang], { x: task.targetPoint![0], y: task.targetPoint![1] })}
+                {task.targetPercent !== undefined
+                  ? fill(txt.constructPercent[lang], { n: task.targetPercent })
+                  : task.targetAngle !== undefined
+                    ? fill(txt.constructAngle[lang], { n: task.targetAngle })
+                    : fill(txt.constructPoint[lang], { x: task.targetPoint![0], y: task.targetPoint![1] })}
               </p>
-              {task.targetAngle !== undefined ? (
+              {task.targetPercent !== undefined ? (
+                <>
+                  <Visual visual={{ kind: "percent", value: angle, label: `${txt.yourPercent[lang]}: ${angle} %` }} />
+                  <div className="slider-row">
+                    <div className="stepper">
+                      <button aria-label="−5 %" onClick={() => setAngle((a) => Math.max(0, a - 5))}>−</button>
+                      <span className="val">{angle} %</span>
+                      <button aria-label="+5 %" onClick={() => setAngle((a) => Math.min(100, a + 5))}>+</button>
+                    </div>
+                    <input type="range" min={0} max={100} step={1} value={angle}
+                      onChange={(e) => setAngle(Number(e.target.value))}
+                      aria-label={txt.yourPercent[lang]} />
+                  </div>
+                </>
+              ) : task.targetAngle !== undefined ? (
                 <>
                   <Visual visual={{ kind: "angle", deg: angle, label: `${txt.yourAngle[lang]}: ${angle}°` }} />
                   <div className="slider-row">
@@ -332,9 +371,11 @@ export default function SchulaufgabeInner({ initialBlock }: { initialBlock: stri
                   </p>
                   {t.kind === "construction" ? (
                     <p>
-                      {t.targetAngle !== undefined
-                        ? fill(txt.constructAngle[lang], { n: t.targetAngle })
-                        : fill(txt.constructPoint[lang], { x: t.targetPoint![0], y: t.targetPoint![1] })}
+                      {t.targetPercent !== undefined
+                        ? fill(txt.constructPercent[lang], { n: t.targetPercent })
+                        : t.targetAngle !== undefined
+                          ? fill(txt.constructAngle[lang], { n: t.targetAngle })
+                          : fill(txt.constructPoint[lang], { x: t.targetPoint![0], y: t.targetPoint![1] })}
                     </p>
                   ) : (
                     <>

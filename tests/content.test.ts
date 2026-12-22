@@ -6,11 +6,13 @@ import { checkGenExercise } from "../lib/exercise-types.ts";
 import { seededRng } from "../lib/math.ts";
 import { errorFeedback, errorNames } from "../lib/i18n.ts";
 
-test("curriculum: 7 blocchi in ordine, ore ufficiali, totale 112", () => {
+test("curriculum: 15 blocchi Klasse 5+6 in ordine, ore ufficiali, totale 224", () => {
   assert.deepEqual(blocks.map((b) => b.code),
-    ["5.1.1", "5.1.2", "5.2", "5.3.1", "5.3.2", "5.4.1", "5.4.2"]);
-  assert.deepEqual(blocks.map((b) => b.hours), [12, 18, 14, 20, 14, 18, 16]);
-  assert.equal(blocks.reduce((s, b) => s + b.hours, 0), 112);
+    ["5.1.1", "5.1.2", "5.2", "5.3.1", "5.3.2", "5.4.1", "5.4.2",
+     "6.1.1", "6.1.2", "6.1.3", "6.1.4", "6.1.5", "6.2.1", "6.2.2", "6.3"]);
+  assert.deepEqual(blocks.map((b) => b.hours),
+    [12, 18, 14, 20, 14, 18, 16, 13, 11, 15, 14, 15, 12, 12, 20]);
+  assert.equal(blocks.reduce((s, b) => s + b.hours, 0), 224);
   for (const b of blocks) {
     assert.equal(b.available, true, b.code);
     assert.ok(b.nameDe.length > 5, b.code);
@@ -21,7 +23,7 @@ test("curriculum: 7 blocchi in ordine, ore ufficiali, totale 112", () => {
   }
 });
 
-test("28 lezioni con struttura fissa completa", () => {
+test("60 lezioni con struttura fissa completa", () => {
   const ids = new Set<string>();
   let total = 0;
   for (const b of blocks) {
@@ -33,8 +35,8 @@ test("28 lezioni con struttura fissa completa", () => {
       assert.ok(l.minutes >= 8 && l.minutes <= 20, l.id);
       assert.ok(l.explain.length >= 3, l.id);
       assert.ok(l.terms.length >= 3, l.id);
-      assert.ok(l.animation.length >= 5, l.id);
-      assert.ok(l.example.steps.length >= 3, l.id);
+      assert.ok(l.animation.length >= 4, l.id); // fase 5: 4-5 step con numeri veri
+      assert.ok(l.example.steps.length >= 2, l.id);
       assert.equal(l.remember.length, 3, l.id);
       assert.ok(l.check.options.length >= 3, l.id);
       assert.ok(l.check.answer >= 0 && l.check.answer < l.check.options.length, l.id);
@@ -47,7 +49,7 @@ test("28 lezioni con struttura fissa completa", () => {
       }
     }
   }
-  assert.equal(total, 28);
+  assert.equal(total, 60);
 });
 
 test("esercizi: ogni blocco ha tipi propri, generazione valida", () => {

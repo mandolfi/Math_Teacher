@@ -4,6 +4,9 @@ import type { Lang } from "./i18n";
 import type { ErrorTag } from "./math";
 import { authClient } from "./auth/client";
 import { mergeProgress, progressXp, sanitizeProgress } from "./progress-merge";
+import {
+  antiFarmingPoints, localDay, makeXpEvent, repeatsToday,
+} from "./xp-ledger";
 
 export type { Progress, SchulaufgabeResult } from "./progress-types";
 import { emptyProgress, migrateProgress, type Progress, type SchulaufgabeResult } from "./progress-types";
@@ -25,10 +28,14 @@ interface Ctx {
   signOut: () => Promise<void>;
   clearAfterAccountDelete: () => void;
   setLang: (l: Lang) => void;
+  setGrade: (grade: number) => void;
   completeLesson: (id: string) => void;
   completeLab: (blockCode: string, xp: number) => void;
   isLabDone: (blockCode: string) => boolean;
-  recordExercise: (solved: boolean, correctFirstTry: boolean, errorTag?: ErrorTag) => void;
+  recordExercise: (
+    solved: boolean, correctFirstTry: boolean, errorTag?: ErrorTag,
+    meta?: { block?: string; type?: string; level?: number; source?: "exercise" | "review" },
+  ) => void;
   recordSchulaufgabe: (r: SchulaufgabeResult) => void;
   recordBossBadge: (blockCode: string) => void;
   recordErrors: (tags: ErrorTag[]) => void;
@@ -155,6 +162,42 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(id);
   }, [p, loaded, accountStatus]);
 
+  // 4) Tempo di studio: heartbeat prudente (60s, solo pagina visibile).
+  //    Sessione per attività; alimenta la futura dashboard genitori.
+  const sessionRef = useRef<{ id: string; activity: string } | null>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    const id = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      const activity = window.location.pathname;
+      if (!sessionRef.current || sessionRef.current.activity !== activity) {
+        sessionRef.current = {
+          id: `${new Date().toISOString()}:${activity}`,
+          activity,
+        };
+      }
+      const sid = sessionRef.current.id;
+      setP((s) => {
+        const existing = s.studySessions.find((x) => x.id === sid);
+        if (existing) {
+          return {
+            ...s,
+            studySessions: s.studySessions.map((x) =>
+              x.id === sid ? { ...x, seconds: x.seconds + 60 } : x),
+          };
+        }
+        return {
+          ...s,
+          studySessions: [...s.studySessions, {
+            id: sid, subject: s.subject, grade: s.currentGrade,
+            activity, startedAt: new Date().toISOString(), seconds: 60,
+          }].slice(-1000),
+        };
+      });
+    }, 60_000);
+    return () => clearInterval(id);
+  }, [loaded]);
+
   const signOut = useCallback(async () => {
     try { await authClient.signOut(); } catch { /* still leave */ }
     syncReady.current = false;
@@ -173,7 +216,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem(KEY);
       localStorage.removeItem(OWNER_KEY);
     } catch { /* ignore */ }
-    setP((s) => ({ ...empty, lang: s.lang }));
+    setP((s) => ({ ...empty, lang: s.lang, currentGrade: s.currentGrade }));
     setUser(null);
     setAccountStatus("guest");
     setSyncState("idle");
@@ -188,33 +231,74 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     signOut,
     clearAfterAccountDelete,
     setLang: (lang) => setP((s) => ({ ...s, lang })),
+    setGrade: (grade) => setP((s) => (s.currentGrade === grade ? s : { ...s, currentGrade: grade })),
     completeLesson: (id) =>
-      setP((s) => (s.lessonsDone.includes(id) ? s : { ...s, lessonsDone: [...s.lessonsDone, id] })),
+      setP((s) => (s.lessonsDone.includes(id) ? s : {
+        ...s,
+        lessonsDone: [...s.lessonsDone, id],
+        xpEvents: [...s.xpEvents, makeXpEvent({
+          subject: s.subject, grade: s.currentGrade, source: "lesson",
+          points: 20, ref: id,
+        })],
+      })),
     completeLab: (blockCode, xp) =>
       setP((s) => s.labsDone.includes(blockCode) ? s : {
         ...s,
         labsDone: [...s.labsDone, blockCode],
         labsXp: { ...s.labsXp, [blockCode]: xp },
+        xpEvents: [...s.xpEvents, makeXpEvent({
+          subject: s.subject, grade: parseInt(blockCode, 10) || s.currentGrade,
+          block: blockCode, source: "lab", points: xp, ref: blockCode,
+        })],
       }),
     isLabDone: (blockCode) => p.labsDone.includes(blockCode),
-    recordExercise: (solved, correctFirstTry, errorTag) =>
-      setP((s) => ({
+    recordExercise: (solved, correctFirstTry, errorTag, meta) =>
+      setP((s) => {
+        const base = solved ? (correctFirstTry ? 5 : 2) : 0;
+        // Anti-farming: ripetizioni dello stesso tipo oggi rendono meno.
+        const points = meta?.type
+          ? antiFarmingPoints(base, repeatsToday(s.xpEvents, meta.type, localDay(new Date().toISOString())))
+          : base;
+        return {
         ...s,
         solved: s.solved + (solved ? 1 : 0),
-        exerciseXp: s.exerciseXp + (solved ? (correctFirstTry ? 5 : 2) : 0),
+        exerciseXp: s.exerciseXp + points,
+        xpEvents: solved ? [...s.xpEvents, makeXpEvent({
+          subject: s.subject,
+          grade: meta?.block ? (parseInt(meta.block, 10) || s.currentGrade) : s.currentGrade,
+          ...(meta?.block ? { block: meta.block } : {}),
+          source: meta?.source ?? "exercise",
+          points,
+          ...(meta?.type ? { ref: meta.type } : {}),
+        })] : s.xpEvents,
         errors: errorTag
           ? { ...s.errors, [errorTag]: (s.errors[errorTag] ?? 0) + 1 }
           : s.errors,
         attempts: errorTag
           ? { ...s.attempts, [errorTag]: (s.attempts[errorTag] ?? 0) + 1 }
           : s.attempts,
-      })),
+        };
+      }),
     recordSchulaufgabe: (r) =>
-      setP((s) => ({ ...s, schulaufgaben: [r, ...s.schulaufgaben].slice(0, 30) })),
+      setP((s) => ({
+        ...s,
+        schulaufgaben: [r, ...s.schulaufgaben].slice(0, 30),
+        xpEvents: [...s.xpEvents, makeXpEvent({
+          subject: s.subject, grade: parseInt(r.block, 10) || s.currentGrade,
+          block: r.block, source: "schulaufgabe", points: 0, ref: r.block,
+        })],
+      })),
     recordBossBadge: (blockCode) =>
       setP((s) => (s.bossBadges.includes(blockCode)
         ? s
-        : { ...s, bossBadges: [...s.bossBadges, blockCode] })),
+        : {
+            ...s,
+            bossBadges: [...s.bossBadges, blockCode],
+            xpEvents: [...s.xpEvents, makeXpEvent({
+              subject: s.subject, grade: parseInt(blockCode, 10) || s.currentGrade,
+              block: blockCode, source: "boss", points: 0, ref: blockCode,
+            })],
+          })),
     recordErrors: (tags) =>
       setP((s) => {
         const errors = { ...s.errors };
@@ -227,7 +311,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       }),
     reset: () => {
       pendingReset.current = true;
-      setP((s) => ({ ...empty, lang: s.lang }));
+      setP((s) => ({ ...empty, lang: s.lang, currentGrade: s.currentGrade }));
     },
   }), [p, accountStatus, user, syncState, signOut, clearAfterAccountDelete]);
 

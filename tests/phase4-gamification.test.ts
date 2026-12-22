@@ -10,7 +10,7 @@ const empty: ProgressLike = { lessonsDone: [], labsDone: [], solved: 0, schulauf
 
 test("livelli: soglie strettamente crescenti, primo a 0, nomi DE/IT/EN", () => {
   assert.equal(LEVELS[0].minXp, 0);
-  assert.ok(LEVELS.length >= 8 && LEVELS.length <= 10);
+  assert.ok(LEVELS.length >= 8 && LEVELS.length <= 13);
   for (let i = 1; i < LEVELS.length; i++) {
     assert.ok(LEVELS[i].minXp > LEVELS[i - 1].minXp, `soglia ${i}`);
     assert.equal(LEVELS[i].level, LEVELS[i - 1].level + 1);
@@ -19,9 +19,9 @@ test("livelli: soglie strettamente crescenti, primo a 0, nomi DE/IT/EN", () => {
     for (const lang of ["de", "it", "en"] as const) assert.ok(l.name[lang].length > 2);
     assert.ok(l.icon.length > 0);
   }
-  // Oltre l'XP strutturale massimo: 28 lezioni × 20 + laboratori 460 = 1020.
+  // Oltre l'XP strutturale massimo fase 5: 60 lezioni × 20 + laboratori 1030.
   const structuralMax = blocks.reduce((s, b) => s + b.lessons.length * 20 + b.labXp, 0);
-  assert.equal(structuralMax, 1020);
+  assert.equal(structuralMax, 2230);
   assert.ok(LEVELS[LEVELS.length - 1].minXp > structuralMax);
 });
 
@@ -88,10 +88,10 @@ test("badge di blocco: completo solo con tutte le lezioni + laboratorio", () => 
   assert.equal(full.done, full.total);
 });
 
-test("badge: 7 di blocco + 7 Boss + extra derivabili, testi DE/IT/EN completi", () => {
+test("badge: 15 di blocco + 15 Boss + extra derivabili, testi DE/IT/EN completi", () => {
   const badges = deriveBadges(empty, blocks);
-  assert.equal(badges.filter((b) => b.blockCode).length, 14);
-  assert.equal(badges.filter((b) => b.id.startsWith("boss-")).length, 7);
+  assert.equal(badges.filter((b) => b.blockCode).length, 30);
+  assert.equal(badges.filter((b) => b.id.startsWith("boss-")).length, 15);
   assert.deepEqual(
     badges.filter((b) => !b.blockCode).map((b) => b.id),
     ["first-lesson", "first-lab", "first-schulaufgabe", "solved-50"],
