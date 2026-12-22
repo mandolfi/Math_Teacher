@@ -193,7 +193,7 @@ Marco ha confermato che **gli XP vanno tutti tarati**: 15 min di studio → 45 m
 - i primi **15 minuti di studio** sbloccano i primi **45 minuti di gioco** (il «pacchetto base»);
 - oltre i 15 minuti, **ogni minuto di studio vale un minuto di gioco**.
 
-In formula, con `S` = minuti di studio attivo del giorno: `gioco(S) = 0` se `S < 15` (o proporzionale, vedi Q2), `45 + (S − 15)` se `S ≥ 15`. Esempi: 15 min → 45 min di gioco, 30 min → 60, 45 min → 75.
+In formula, con `S` = minuti di studio attivo del giorno: `gioco(S) = 3·S` se `S < 15` (proporzionale), `45 + (S − 15)` se `S ≥ 15`. Esempi: 10 min → 30 min di gioco, 15 min → 45, 30 min → 60, 45 min → 75. Il **credito scade ogni sera** (decisione provvisoria di Marco, da riconfermare: «mi pare buono» sulla proposta, vedi Q2).
 
 **XP calibrati sul tempo, non il contrario.** Per tenere un'unica valuta, gli XP sono tarati in modo che **1 XP ≈ 1 minuto di studio attivo di un bambino medio** della classe. La soglia dell'esempio («15 XP → 45 minuti») diventa quindi coerente: 15 XP ≈ 15 minuti di studio. Il numero di XP di ogni esercizio, lezione e laboratorio non è più «5 / 20 / 60» a caso, ma deriva dal tempo mediano misurato per completarlo (con un minimo e un massimo per classe e livello). Oggi 5 XP per esercizio significherebbe 3 esercizi = 15 XP, cioè pochi minuti: va ricalibrato, probabilmente a circa 0,3–1 XP per esercizio breve a seconda del tipo, dopo aver misurato i tempi reali (domanda Q1).
 
@@ -488,7 +488,7 @@ Da risolvere (con il proprietario del prodotto, Marco) prima o durante la Fase 0
 
 **Economia**
 - **Q1.** *(Risolta nel modello, da tarare con i dati.)* Gli XP sono calibrati sul tempo: 1 XP ≈ 1 minuto di studio; 15 min → 45 min di gioco, poi 1:1. Resta da misurare il tempo reale per tipo di esercizio e classe per fissare gli XP di ciascuno.
-- **Q2.** Cosa succede sotto i 15 minuti di studio: nessun gioco, o gioco proporzionale (es. 10 min → 30 min)? E il credito giornaliero scade ogni sera o si può accumulare fino a un massimo?
+- **Q2.** *(Decisione provvisoria, da riconfermare.)* Sotto i 15 minuti di studio il gioco è **proporzionale** (10 min → 30 min) e il credito giornaliero **scade ogni sera**.
 - **Q3.** Gli XP si **consumano** quando si riscatta un premio o si accumulano soltanto? (Il giocattolo a 1.000 XP «costa» XP o è solo una soglia?)
 - **Q4.** Il fine settimana vale diversamente (es. più minuti di gioco il sabato)?
 - **Q5.** Se il bambino non raggiunge la soglia, cosa fa l'app? Solo mostrare il saldo, o anche avvisare i genitori?
